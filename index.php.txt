@@ -1,1 +1,2 @@
-PLACEHOLDER_APP
+<?php
+// This file is now the application itself. Keeping this comment is harmless.
