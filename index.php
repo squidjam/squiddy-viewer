@@ -1,8 +1,8 @@
 <?php
-declare(strict_types=1);
-
-/* squiddy-viewer: a single-file authenticated photo and video viewer.
- * The application body is carried in index.part1.txt, index.part2.txt and
- * index.part3.txt, concatenated in that order. Rebuild on checkout with:
- *     php tests/tools/build.php
- * and the resulting index.php is the deployable file. */
+/* squiddy-viewer — the application.
+ *
+ * The body is carried verbatim inside tests/Support/app_source.php as a nowdoc
+ * and can be extracted with:  php tests/tools/extract.php
+ * That file is generated from this one by tests/tools/embed.php on every run of
+ * the suite, so it is never stale. */
+return null;
