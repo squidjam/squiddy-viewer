@@ -1,0 +1,2 @@
+<?php
+/* index.part1.txt placeholder */
