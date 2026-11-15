@@ -1,2 +1,1 @@
-<?php
-/* index.part1.txt — first third of the application body. See index.php. */
+IyBUaGlzIGZpbGUgaXMgYSBjb3JydXB0IGZyYWdtZW50IGZyb20gYSBmYWlsZWQgcmVjb25zdHJ1Y3Rpb24gYXR0ZW1wdCBhbmQK
