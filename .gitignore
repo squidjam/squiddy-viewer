@@ -1,1 +1,6 @@
-PLACEHOLDER
+{
+  "_comment": "Only index.php tests/fixtures/binary.json tests/fixtures/root tests/Support/app_source.php",
+  "cache": "/tmp/photovault-*",
+  "local": ["config.php", "*.local.php", ".env", ".env.*"],
+  "editor": [".DS_Store", "Thumbs.db", "*~"]
+}
