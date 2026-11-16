@@ -38,8 +38,23 @@ const EXPECT = [
 ];
 
 $module = (string) file_get_contents(app_source());
+$styles = (string) file_get_contents(dirname(app_source()) . '/styles.css');
 $root   = viewer_test_root();
 $files  = $root . '/files';
+
+/** Check a string in either the PHP module or the external CSS. */
+function in_source_or_css(string $needle): bool
+{
+    global $module, $styles;
+    return str_contains($module, $needle) || str_contains($styles, $needle);
+}
+
+/** Run a regex against either the PHP module or the external CSS. */
+function preg_in_source_or_css(string $pattern): bool
+{
+    global $module, $styles;
+    return (bool) preg_match($pattern, $module) || (bool) preg_match($pattern, $styles);
+}
 
 /* ------------------------------------------------------------------ */
 group('Module shape');
@@ -52,7 +67,7 @@ ok('no <ul class="slides"> boilerplate', !str_contains($module, 'class="slides"'
 ok('uses the <flex-slider> custom element', str_contains($module, '<flex-slider'));
 ok('loads flex-slider as an ES module', (bool) preg_match('/<script[^>]*type="module"[^>]*flex-slider\.js/', $module));
 ok('registers the quicktime-modal custom element', str_contains($module, "customElements.define('quicktime-modal'"));
-ok('ships a scroll-snap fallback for the slider', str_contains($module, 'scroll-snap-type'));
+ok('ships a scroll-snap fallback for the slider', in_source_or_css('scroll-snap-type'));
 
 /* ------------------------------------------------------------------ */
 group('Configuration block');
@@ -160,7 +175,7 @@ ok('PKCE challenge is S256', (bool) preg_match("/'code_challenge_method'\s*=>\s*
 ok('PKCE verifier is sent on exchange', (bool) preg_match("/'code_verifier'\s*=>/", $module));
 ok('token exchange verifies the TLS peer', str_contains($module, 'CURLOPT_SSL_VERIFYPEER => true'));
 ok('token exchange has a bounded timeout', (bool) preg_match('/CURLOPT_TIMEOUT\s*=>\s*10/', $module));
-ok('id_token is validated by Google', str_contains($module, 'tokeninfo?id_token='));
+ok('id_token is verified locally using Google JWK', str_contains($module, 'verifyGoogleIdTokenLocally'));
 ok('audience is checked against the client id', (bool) preg_match('/claims\[\'aud\'\]/', $module));
 ok('issuer is checked', (bool) preg_match('/claims\[\'iss\'\]/', $module));
 ok('expiry is checked', (bool) preg_match('/claims\[\'exp\'\]/', $module));
@@ -290,9 +305,9 @@ ok('the player tracks all nine specified state variables',
     count(array_filter(['isPlaying', 'currentTime', 'duration', 'buffered', 'volume', 'isMuted',
         'isFullscreen', 'isPiPActive', 'isControlsVisible'],
         static fn (string $name): bool => (bool) preg_match('/\b' . $name . '\b/', $module))) === 9);
-ok('the control bar uses backdrop blur', str_contains($module, 'backdrop-filter: blur(12px)'));
-ok('the control bar is inset 16px', (bool) preg_match('/bottom: 16px; left: 16px; right: 16px;/', $module));
-ok('time readouts use tabular numerals', str_contains($module, 'font-variant-numeric: tabular-nums'));
+ok('the control bar uses backdrop blur', in_source_or_css('backdrop-filter: blur(12px)'));
+ok('the control bar is inset 16px', preg_in_source_or_css('/bottom: 16px; left: 16px; right: 16px;/'));
+ok('time readouts use tabular numerals', in_source_or_css('font-variant-numeric: tabular-nums'));
 ok('controls auto-hide after an inactivity timeout', (bool) preg_match('/2500|_showControls/', $module));
 ok('controls stay visible while paused', (bool) preg_match('/if \(!this\.state\.isPlaying/', $module));
 ok('controls stay visible while focus is inside them', (bool) preg_match('/matches\(\':focus-within\'\)/', $module));
@@ -325,7 +340,7 @@ ok('each slide carries its kind', str_contains($module, 'data-kind='));
 ok('the counter is marked up for the controller', str_contains($module, 'class="counter"'));
 ok('breadcrumbs mark the current folder', (bool) preg_match('/aria-current=\\\\"page\\\\"|aria-current="page"/', $module));
 ok('the parent button is disabled at the root',
-    (bool) preg_match('/is-disabled/', $module) && (bool) preg_match('/pointer-events: none/', $module));
+    str_contains($module, 'is-disabled') && in_source_or_css('pointer-events: none'));
 ok('the root button is labelled for screen readers', (bool) preg_match('/aria-label=\\\\"Root folder|aria-label="Root folder/', $module));
 ok('the drawer uses aria-expanded', (bool) preg_match('/aria-expanded/', $module));
 ok('the drawer marks the active thumbnail', (bool) preg_match('/aria-current/', $module));
@@ -345,22 +360,22 @@ foreach ([
     'env(safe-area-inset-left)' => 'notch-safe padding',
     'scroll-snap-type: x mandatory' => 'the fallback snaps',
 ] as $needle => $why) {
-    ok($why, str_contains($module, $needle));
+    ok($why, in_source_or_css($needle));
 }
 ok('the topbar is the specified height',
-    (bool) preg_match('/--topbar-h:\s*' . EXPECT['topbar_px'] . 'px/', $module));
+    preg_in_source_or_css('/--topbar-h:\s*' . EXPECT['topbar_px'] . 'px/'));
 ok('the ribbon is the specified height',
-    (bool) preg_match('/--folderbar-h:\s*' . EXPECT['folderbar_px'] . 'px/', $module));
+    preg_in_source_or_css('/--folderbar-h:\s*' . EXPECT['folderbar_px'] . 'px/'));
 ok('phone landscape compacts the topbar',
-    (bool) preg_match('/max-height: 500px\) and \(orientation: landscape\)[\s\S]{0,200}--topbar-h:\s*'
-        . EXPECT['topbar_landscape'] . 'px/', $module));
+    preg_in_source_or_css('/max-height: 500px\) and \(orientation: landscape\)[\s\S]{0,200}--topbar-h:\s*'
+        . EXPECT['topbar_landscape'] . 'px/'));
 ok('phone landscape compacts the ribbon',
-    (bool) preg_match('/max-height: 500px\) and \(orientation: landscape\)[\s\S]{0,200}--folderbar-h:\s*'
-        . EXPECT['folderbar_landscape'] . 'px/', $module));
+    preg_in_source_or_css('/max-height: 500px\) and \(orientation: landscape\)[\s\S]{0,200}--folderbar-h:\s*'
+        . EXPECT['folderbar_landscape'] . 'px/'));
 ok('a narrow breakpoint moves details into a popover',
-    (bool) preg_match('/max-width: 479px[\s\S]{0,400}info-btn/', $module));
+    preg_in_source_or_css('/max-width: 479px[\s\S]{0,400}info-btn/'));
 ok('a narrow breakpoint keeps the counter visible',
-    (bool) preg_match('/max-width: 479px[\s\S]{0,400}\.details \{ display: none/', $module));
+    preg_in_source_or_css('/max-width: 479px[\s\S]{0,400}\.details \{ display: none/'));
 
 /* ------------------------------------------------------------------ */
 group('Topbar controller and shortcuts');

@@ -4,5 +4,6 @@ config.php
 .env
 .DS_Store
 .idea/
+.junie/skills/
 phpstan-baseline.neon
 tests/fixtures/root/viewer/
