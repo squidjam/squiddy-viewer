@@ -1,1 +1,194 @@
-PD9waHAKZGVjbGFyZShzdHJpY3RfdHlwZXM9MSk7CgovKioKICogQXBwbGljYXRpb24gaGFybmVzczogYSBmYWtlIHdlYiBjb250ZXh0IGFyb3VuZCBpbmRleC5waHAuCiAqCiAqIEluY2x1ZGVzIHRoZSByZWFsIG1vZHVsZSBhcyBhIENMSSBzY3JpcHQgYW5kIGNhcHR1cmVzIHdoYXQgaXQgZW1pdHMuIEFzc2VydGlvbnMKICogbGl2ZSBpbiB0aGUgcnVubmVyIChzZWUgU3VwcG9ydC9mdW5jdGlvbnMucGhwIGFuZCBhcHAucnVubmVyLnBocCkuCiAqCiAqICAgcGhwIHRlc3RzL2FwcC5ydW5uZXIucGhwCiAqLwoKcHV0ZW52KCdWSUVXRVJfQVBQPScgLiAoZ2V0ZW52KCdWSUVXRVJfQVBQJykgPzogZGlybmFtZShfX0RJUl9fKSAuICcvaW5kZXgucGhwJykpOwpwdXRlbnYoJ1ZJRVdFUl9URVNUX1JPT1Q9JyAuIChnZXRlbnYoJ1ZJRVdFUl9URVNUX1JPT1QnKSA/OiBfX0RJUl9fIC4gJy9maXh0dXJlcy9yb290JykpOwoKcmVxdWlyZSBfX0RJUl9fIC4gJy9TdXBwb3J0L2Z1bmN0aW9ucy5waHAnOwoKLyoqCiAqIEFic29sdXRlIHBhdGggb2YgdGhlIG1vZHVsZSB1bmRlciB0ZXN0LiBpbmRleC5waHAgaXMgdGhlIGRlcGxveWVkIG5hbWU7CiAqIGluZGV4LnBocC50eHQgaXMgYWNjZXB0ZWQgc28gdGhlIGNoZWNrcyBjYW4gYWxzbyBydW4gb24gYSByZXBvc2l0b3J5IGNoZWNrb3V0CiAqIHdoZXJlIHRoZSBmaWxlIGhhcyBub3QgYmVlbiByZW5hbWVkIHlldC4KICovCmZ1bmN0aW9uIGFwcF9zb3VyY2UoKTogc3RyaW5nCnsKICAgICRlbnYgPSBnZXRlbnYoJ1ZJRVdFUl9BUFAnKTsKICAgICRjYW5kaWRhdGVzID0gW107CiAgICBpZiAoaXNfc3RyaW5nKCRlbnYpICYmICRlbnYgIT09ICcnKSB7CiAgICAgICAgJGNhbmRpZGF0ZXNbXSA9ICRlbnY7CiAgICB9CiAgICAkY2FuZGlkYXRlc1tdID0gZGlybmFtZShfX0RJUl9fKSAuICcvaW5kZXgucGhwJzsKICAgICRjYW5kaWRhdGVzW10gPSBkaXJuYW1lKF9fRElSX18pIC4gJy9pbmRleC5waHAudHh0JzsKICAgIGZvcmVhY2ggKCRjYW5kaWRhdGVzIGFzICRjYW5kaWRhdGUpIHsKICAgICAgICBpZiAoaXNfZmlsZSgkY2FuZGlkYXRlKSkgewogICAgICAgICAgICByZXR1cm4gJGNhbmRpZGF0ZTsKICAgICAgICB9CiAgICB9CiAgICBmd3JpdGUoU1RERVJSLCAiYXBwX3NvdXJjZSgpOiBjYW5ub3QgZmluZCBpbmRleC5waHAgdW5kZXIgIiAuIGRpcm5hbWUoX19ESVJfXykgLiAiXG4iKTsKICAgIGV4aXQoMik7Cn0KCmZ1bmN0aW9uIHZpZXdlcl90ZXN0X3Jvb3QoKTogc3RyaW5nCnsKICAgIHJldHVybiAoc3RyaW5nKSBnZXRlbnYoJ1ZJRVdFUl9URVNUX1JPT1QnKTsKfQoKLyoqIERldGVybWluaXN0aWMgc2Vzc2lvbiBpZCBmb3IgdGhlIGF1dGhlbnRpY2F0ZWQgaGFybmVzcy4gKi8KZnVuY3Rpb24gdmlld2VyX3Rlc3Rfc2Vzc2lvbl9pZCgpOiBzdHJpbmcKewogICAgcmV0dXJuIHN0cl9yZXBlYXQoJ2EnLCAzMik7Cn0KCmZ1bmN0aW9uIHZpZXdlcl90ZXN0X3N0YXJ0X3Nlc3Npb24oYm9vbCAkYXV0aGVudGljYXRlZCk6IHZvaWQKewogICAgaW5pX3NldCgnc2Vzc2lvbi51c2Vfc3RyaWN0X21vZGUnLCAnMCcpOyAvLyBhIGZpeGVkIGlkIGlzIHByZXNlbnRlZCBvbiBwdXJwb3NlCiAgICBpbmlfc2V0KCdzZXNzaW9uLnVzZV9jb29raWVzJywgJzAnKTsKICAgIGluaV9zZXQoJ3Nlc3Npb24uY2FjaGVfbGltaXRlcicsICcnKTsKICAgIGluaV9zZXQoJ3Nlc3Npb24uc2F2ZV9wYXRoJywgc3lzX2dldF90ZW1wX2RpcigpKTsKICAgIGZvcmVhY2ggKFsncGhwJywgJ3NpZCddIGFzICRwcm9iZSkgewogICAgICAgIGlmIChzZXNzaW9uX3N0YXR1cygpID09PSBQSFBfU0VTU0lPTl9BQ1RJVkUpIHsKICAgICAgICAgICAgYnJlYWs7CiAgICAgICAgfQogICAgICAgIHNlc3Npb25fbmFtZSgnVklFV0VSVEVTVCcgLiBzdHJ0b3VwcGVyKCRwcm9iZSkpOwogICAgICAgIHNlc3Npb25faWQodmlld2VyX3Rlc3Rfc2Vzc2lvbl9pZCgpKTsKICAgICAgICBzZXNzaW9uX3N0YXJ0KCk7CiAgICB9CiAgICAkX1NFU1NJT04gPSBbXTsKICAgIGlmICgkYXV0aGVudGljYXRlZCkgewogICAgICAgICRfU0VTU0lPTlsnYXV0aGVudGljYXRlZCddID0gdHJ1ZTsKICAgICAgICAkX1NFU1NJT05bJ3VzZXJfZW1haWwnXSAgICA9ICd2aWV3ZXJAZXhhbXBsZS5jb20nOwogICAgICAgICRfU0VTU0lPTlsndXNlcl9uYW1lJ10gICAgID0gJ1Rlc3QgT3duZXInOwogICAgICAgICRfU0VTU0lPTlsndXNlcl9hdmF0YXInXSAgID0gJyc7CiAgICAgICAgJF9TRVNTSU9OWyd1c2VyX3N1YiddICAgICAgPSAnMTIzNDU2Nzg5MCc7CiAgICAgICAgJF9TRVNTSU9OWydjcmVhdGVkX2F0J10gICAgPSB0aW1lKCk7CiAgICAgICAgJF9TRVNTSU9OWydsYXN0X2FjdGl2aXR5J10gPSB0aW1lKCk7CiAgICAgICAgJF9TRVNTSU9OWydjc3JmX3Rva2VuJ10gICAgPSBzdHJfcmVwZWF0KCdiJywgNjQpOwogICAgfQp9CgovKioKICogUnVuIG9uZSByZXF1ZXN0IHRocm91Z2ggdGhlIG1vZHVsZS4KICoKICogQHBhcmFtIGFycmF5PHN0cmluZyxzdHJpbmc+ICRzZXJ2ZXIgIGV4dHJhICRfU0VSVkVSIGVudHJpZXMKICogQHBhcmFtIGFycmF5PHN0cmluZyxtaXhlZD4gICRnZXQgICAgICRfR0VUIGNvbnRlbnRzCiAqIEBwYXJhbSBhcnJheTxzdHJpbmcsbWl4ZWQ+ICAkcG9zdCAgICAkX1BPU1QgY29udGVudHMKICogQHBhcmFtIGFycmF5PHN0cmluZyxtaXhlZD4gICRjb29raWVzICRfQ09PS0lFIGNvbnRlbnRzCiAqIEByZXR1cm4gYXJyYXl7c3RhdHVzOmludCxib2R5OnN0cmluZyxzZW50aW5lbDo/c3RyaW5nfQogKi8KZnVuY3Rpb24gcnVuX2FwcChhcnJheSAkc2VydmVyID0gW10sIGFycmF5ICRnZXQgPSBbXSwgYXJyYXkgJHBvc3QgPSBbXSwgYXJyYXkgJGNvb2tpZXMgPSBbXSk6IGFycmF5CnsKICAgICRyb290ICAgPSB2aWV3ZXJfdGVzdF9yb290KCk7CiAgICAkbW9kdWxlID0gYXBwX3NvdXJjZSgpOwogICAgJHZpZXdlciA9ICRyb290IC4gJy92aWV3ZXInOwogICAgaWYgKCFpc19kaXIoJHZpZXdlcikgJiYgIUBta2Rpcigkdmlld2VyLCAwNzc3LCB0cnVlKSAmJiAhaXNfZGlyKCR2aWV3ZXIpKSB7CiAgICAgICAgZndyaXRlKFNUREVSUiwgImNhbm5vdCBjcmVhdGUgJHZpZXdlclxuIik7CiAgICAgICAgZXhpdCgyKTsKICAgIH0KICAgICRjb3B5ID0gJHZpZXdlciAuICcvaW5kZXgucGhwJzsKICAgIGlmICghaXNfZmlsZSgkY29weSkgfHwgZmlsZXNpemUoJGNvcHkpICE9PSBmaWxlc2l6ZSgkbW9kdWxlKSB8fCBmaWxlbXRpbWUoJGNvcHkpICE9PSBmaWxlbW10aW1lKCRtb2R1bGUpKSB7CiAgICAgICAgaWYgKCFAY29weSgkbW9kdWxlLCAkY29weSkpIHsKICAgICAgICAgICAgZndyaXRlKFNUREVSUiwgImNhbm5vdCBjb3B5ICRtb2R1bGUgdG8gJGNvcHlcbiIpOwogICAgICAgICAgICBleGl0KDIpOwogICAgICAgIH0KICAgIH0KCiAgICAkYXV0aGVudGljYXRlZCA9ICgkc2VydmVyWydIVFRQX1hfVEVTVF9TRVNTSU9OJ10gPz8gJ2tlZXAnKSAhPT0gJ2Ryb3AnOwogICAgJGFjdGlvbiAgICAgICAgPSBpc3NldCgkZ2V0WydhY3Rpb24nXSkgJiYgaXNfc3RyaW5nKCRnZXRbJ2FjdGlvbiddKSA/ICRnZXRbJ2FjdGlvbiddIDogbnVsbDsKCiAgICAkX1NFUlZFUiA9IGFycmF5X21lcmdlKFsKICAgICAgICAnUkVRVUVTVF9NRVRIT0QnICAgICAgPT4gJ0dFVCcsCiAgICAgICAgJ1JFTU9URV9BRERSJyAgICAgICAgID0+ICcxMjcuMC4wLjEnLAogICAgICAgICdTRVJWRVJfTkFNRScgICAgICAgICA9PiAnbG9jYWxob3N0JywKICAgICAgICAnU0VSVkVSX1BPUlQnICAgICAgICAgPT4gJzQ0MycsCiAgICAgICAgJ0hUVFBTJyAgICAgICAgICAgICAgID0+ICdvbicsICAgLy8gcGhhc2UgMiBkcml2ZXMgdGhpcyBvZmYgZXhwbGljaXRseSB0byB0ZXN0IHRoZSBnYXRlCiAgICAgICAgJ1NDUklQVF9OQU1FJyAgICAgICAgID0+ICcvaW5kZXgucGhwJywKICAgICAgICAnUEhQX1NFTEYnICAgICAgICAgICAgPT4gJy9pbmRleC5waHAnLAogICAgICAgICdIVFRQX0hPU1QnICAgICAgICAgICA9PiAnbG9jYWxob3N0JywKICAgICAgICAnSFRUUF9VU0VSX0FHRU5UJyAgICAgPT4gJ3NxdWlkZHktdmlld2VyIHRlc3QgaGFybmVzcycsCiAgICAgICAgJ0RPQ1VNRU5UX1JPT1QnICAgICAgID0+ICR2aWV3ZXIsCiAgICAgICAgJ0hUVFBfQUNDRVBQJyAgICAgICAgID0+ICd0ZXh0L2h0bWwsYXBwbGljYXRpb24veGh0bWwreG1sJywKICAgICAgICAnSFRUUF9TRUNfRkVUQ0hfTU9ERScgPT4gJ25hdmlnYXRlJywKICAgICAgICAnSFRUUF9YX1RFU1RfU0VTU0lPTicgPT4gJ2tlZXAnLAogICAgXSwgJHNlcnZlcik7CiAgICAvKiBUaGUgbW9kdWxlIGRpc3BhdGNoZXMgb24gJF9HRVRbJ2FjdGlvbiddOyBQQVRIX0lORk8ga2VlcHMgdGhlIHJlcXVlc3QgaG9uZXN0IHRvby4gKi8KICAgIGlmICgkYWN0aW9uID09PSBudWxsKSB7CiAgICAgICAgdW5zZXQoJF9TRVJWRVJbJ1BBVEhfSU5GTyddLCAkX1NFUlZFUlsnT1JJR19QQVRIX0lORk8nXSwgJF9TRVJWRVJbJ1FVRVJZX1NUUklORyddKTsKICAgIH0gZWxzZSB7CiAgICAgICAgJF9TRVJWRVJbJ1BBVEhfSU5GTyddICAgPSAnLycgLiAkYWN0aW9uOwogICAgICAgICRfU0VSVkVSWydRVUVSWV9TVFJJTkcnXSA9IGh0dHBfYnVpbGRfcXVlcnkoJGdldCwgJycsICcmJywgUEhQX1FVRVJZX1JGQzM5ODYpOwogICAgfQogICAgJF9HRVQgICAgID0gJGdldDsKICAgICRfUE9TVCAgICA9ICRwb3N0OwogICAgJF9SRVFVRVNUID0gYXJyYXlfbWVyZ2UoJGdldCwgJHBvc3QpOwogICAgJF9DT09LSUUgID0gJGNvb2tpZXM7CgogICAgc2V0X2Vycm9yX2hhbmRsZXIoc3RhdGljIGZ1bmN0aW9uIChpbnQgJG5vLCBzdHJpbmcgJG1zZywgP3N0cmluZyAkZmlsZSA9IG51bGwsID9pbnQgJGxpbmUgPSBudWxsKTogYm9vbCB7CiAgICAgICAgaWYgKGluX2FycmF5KCRubywgW0VfV0FSTklORywgRV9VU0VSX1dBUk5JTkcsIEVfTk9USUNFLCBFX1VTRVJfTk9USUNFLCBFX0RFUFJFQ0FURURdLCB0cnVlKSkgewogICAgICAgICAgICByZXR1cm4gdHJ1ZTsgLy8gYSBob3N0aWxlIHBhdGggb3IgYSBtaXNzaW5nIHRlbXBsYXRlIG11c3Qgbm90IGFib3J0IHRoZSBydW4KICAgICAgICB9CiAgICAgICAgcmV0dXJuIGZhbHNlOwogICAgfSk7CgogICAgdmlld2VyX3Rlc3Rfc3RhcnRfc2Vzc2lvbigkYXV0aGVudGljYXRlZCk7CiAgICAkR0xPQkFMU1snX19URVNUX1NFTlRJTkVMJ10gPSBudWxsOwogICAgJGJvZHkgPSAnJzsKICAgIG9iX3N0YXJ0KCk7CiAgICB0cnkgewogICAgICAgIGluY2x1ZGUgJGNvcHk7CiAgICB9IGNhdGNoIChUaHJvd2FibGUgJGUpIHsKICAgICAgICAkYm9keSA9IChzdHJpbmcpIG9iX2dldF9jbGVhbigpOwogICAgICAgIGlmIChwcmVnX21hdGNoKCcvXl9fRVhJVF8oXGQrKSQvJywgKHN0cmluZykgJGUtPmdldE1lc3NhZ2UoKSwgJG0pID09PSAxKSB7CiAgICAgICAgICAgICRHTE9CQUxTWydfX1RFU1RfU0VOVElORUwnXSA9IChpbnQpICRtWzFdOwogICAgICAgICAgICByZXR1cm4gWydzdGF0dXMnID0+IChpbnQpICRtWzFdLCAnYm9keScgPT4gJGJvZHksICdzZW50aW5lbCcgPT4gKGludCkgJG1bMV1dOwogICAgICAgIH0KICAgICAgICBmd3JpdGUoU1RERVJSLCAkbW9kdWxlIC4gJyB0aHJldzogJyAuIGdldF9jbGFzcygkZSkgLiAnOiAnIC4gJGUtPmdldE1lc3NhZ2UoKSAuICJcbiIpOwogICAgICAgIHJldHVybiBbJ3N0YXR1cycgPT4gNTAwLCAnYm9keScgPT4gJGJvZHksICdzZW50aW5lbCcgPT4gbnVsbF07CiAgICB9CiAgICAkYm9keSA9IChzdHJpbmcpIG9iX2dldF9jbGVhbigpOwogICAgcmVzdG9yZV9lcnJvcl9oYW5kbGVyKCk7CiAgICAkc3RhdHVzID0gJEdMT0JBTFNbJ19fVEVTVF9TRU5USU5FTCddID8/IDIwMDsKICAgIGlmIChzZXNzaW9uX3N0YXR1cygpID09PSBQSFBfU0VTU0lPTl9BQ1RJVkUpIHsKICAgICAgICBzZXNzaW9uX3dyaXRlX2Nsb3NlKCk7CiAgICB9CiAgICByZXR1cm4gWydzdGF0dXMnID0+IChpbnQpICRzdGF0dXMsICdib2R5JyA9PiAkYm9keSwgJ3NlbnRpbmVsJyA9PiAkR0xPQkFMU1snX19URVNUX1NFTlRJTkVMJ11dOwp9CgpmdW5jdGlvbiByZXF1ZXN0KHN0cmluZyAkYWN0aW9uLCBhcnJheSAkZ2V0ID0gW10sIGFycmF5ICRzZXJ2ZXIgPSBbXSwgYXJyYXkgJHBvc3QgPSBbXSk6IGFycmF5CnsKICAgIHJldHVybiBydW5fYXBwKCRzZXJ2ZXIsIGFycmF5X21lcmdlKFsnYWN0aW9uJyA9PiAkYWN0aW9uXSwgJGdldCksICRwb3N0KTsKfQo=
+<?php
+declare(strict_types=1);
+
+/**
+ * Application harness: a fake web context around index.php.
+ *
+ * Includes the real module as a CLI script and captures what it emits. Assertions
+ * live in the runner (see Support/functions.php and app.runner.php).
+ *
+ *   php tests/app.runner.php
+ */
+
+putenv('VIEWER_APP=' . (getenv('VIEWER_APP') ?: dirname(dirname(__DIR__)) . '/index.php'));
+putenv('VIEWER_TEST_ROOT=' . (getenv('VIEWER_TEST_ROOT') ?: dirname(__DIR__) . '/fixtures/root'));
+
+require __DIR__ . '/functions.php';
+
+/**
+ * Absolute path of the module under test. index.php is the deployed name;
+ * index.php.txt is accepted so the checks can also run on a repository checkout
+ * where the file has not been renamed yet.
+ */
+function app_source(): string
+{
+    $env = getenv('VIEWER_APP');
+    $candidates = [];
+    if (is_string($env) && $env !== '') {
+        $candidates[] = $env;
+    }
+    $candidates[] = dirname(dirname(__DIR__)) . '/index.php';
+    $candidates[] = dirname(dirname(__DIR__)) . '/index.php.txt';
+    foreach ($candidates as $candidate) {
+        if (is_file($candidate)) {
+            return $candidate;
+        }
+    }
+    fwrite(STDERR, "app_source(): cannot find index.php under " . dirname(__DIR__) . "\n");
+    exit(2);
+}
+
+function viewer_test_root(): string
+{
+    return (string) getenv('VIEWER_TEST_ROOT');
+}
+
+/** Deterministic session id for the authenticated harness. */
+function viewer_test_session_id(): string
+{
+    return str_repeat('a', 32);
+}
+
+function viewer_test_start_session(bool $authenticated): void
+{
+    ini_set('session.use_strict_mode', '0'); // a fixed id is presented on purpose
+    ini_set('session.use_cookies', '0');
+    ini_set('session.cache_limiter', '');
+    ini_set('session.save_path', sys_get_temp_dir());
+    foreach (['php', 'sid'] as $probe) {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            break;
+        }
+        session_name('VIEWERTEST' . strtoupper($probe));
+        session_id(viewer_test_session_id());
+        session_start();
+    }
+    $_SESSION = [];
+    if ($authenticated) {
+        $_SESSION['authenticated'] = true;
+        $_SESSION['user_email']    = 'viewer@example.com';
+        $_SESSION['user_name']     = 'Test Owner';
+        $_SESSION['user_avatar']   = '';
+        $_SESSION['user_sub']      = '1234567890';
+        $_SESSION['created_at']    = time();
+        $_SESSION['last_activity'] = time();
+        $_SESSION['csrf_token']    = str_repeat('b', 64);
+    }
+}
+
+/**
+ * Run one request through the module in a child PHP process so that bare exit()
+ * calls in the module cannot kill the test runner.
+ *
+ * @param array<string,string> $server  extra $_SERVER entries
+ * @param array<string,mixed>  $get     $_GET contents
+ * @param array<string,mixed>  $post    $_POST contents
+ * @param array<string,mixed>  $cookies $_COOKIE contents
+ * @return array{status:int,body:string,sentinel:?string}
+ */
+function run_app(array $server = [], array $get = [], array $post = [], array $cookies = []): array
+{
+    $root   = viewer_test_root();
+    $module = app_source();
+    $viewer = $root . '/viewer';
+    if (!is_dir($viewer) && !@mkdir($viewer, 0777, true) && !is_dir($viewer)) {
+        fwrite(STDERR, "cannot create $viewer\n");
+        exit(2);
+    }
+    $copy = $viewer . '/index.php';
+    if (!is_file($copy) || filesize($copy) !== filesize($module) || filemtime($copy) !== filemtime($module)) {
+        if (!@copy($module, $copy)) {
+            fwrite(STDERR, "cannot copy $module to $copy\n");
+            exit(2);
+        }
+    }
+
+    $authenticated = ($server['HTTP_X_TEST_SESSION'] ?? 'keep') !== 'drop';
+    $action        = isset($get['action']) && is_string($get['action']) ? $get['action'] : null;
+
+    $_SERVER = array_merge([
+        'REQUEST_METHOD'      => 'GET',
+        'REMOTE_ADDR'         => '127.0.0.1',
+        'SERVER_NAME'         => 'localhost',
+        'SERVER_PORT'         => '443',
+        'HTTPS'               => 'on',   // phase 2 drives this off explicitly to test the gate
+        'SCRIPT_NAME'         => '/index.php',
+        'PHP_SELF'            => '/index.php',
+        'HTTP_HOST'           => 'localhost',
+        'HTTP_USER_AGENT'     => 'squiddy-viewer test harness',
+        'DOCUMENT_ROOT'       => $viewer,
+        'HTTP_ACCEPT'         => 'text/html,application/xhtml+xml',
+        'HTTP_SEC_FETCH_MODE' => 'navigate',
+        'HTTP_X_TEST_SESSION' => 'keep',
+    ], $server);
+    /* The module dispatches on $_GET['action']; PATH_INFO keeps the request honest too. */
+    if ($action === null) {
+        unset($_SERVER['PATH_INFO'], $_SERVER['ORIG_PATH_INFO'], $_SERVER['QUERY_STRING']);
+    } else {
+        $_SERVER['PATH_INFO']   = '/' . $action;
+        $_SERVER['QUERY_STRING'] = http_build_query($get, '', '&', PHP_QUERY_RFC3986);
+    }
+    $_GET     = $get;
+    $_POST    = $post;
+    $_REQUEST = array_merge($get, $post);
+    $_COOKIE  = $cookies;
+
+    // Serialize the environment for the child process.
+    $env = [
+        'VIEWER_APP' => $module,
+        'VIEWER_TEST_ROOT' => $root,
+        'VIEWER_TEST_ACTION' => $action ?? '',
+        'VIEWER_TEST_AUTHENTICATED' => $authenticated ? '1' : '0',
+        'VIEWER_TEST_SERVER' => json_encode($_SERVER),
+        'VIEWER_TEST_GET' => json_encode($_GET),
+        'VIEWER_TEST_POST' => json_encode($_POST),
+        'VIEWER_TEST_COOKIE' => json_encode($_COOKIE),
+    ];
+
+    $phpBin = PHP_BINARY;
+    $embedScript = __DIR__ . '/../tools/embed.php';
+    $cmd = "$phpBin \"$embedScript\"";
+
+    $descriptors = [
+        0 => ['pipe', 'r'],
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
+    ];
+    $proc = @proc_open($cmd, $descriptors, $pipes, null, $env);
+    if (!is_resource($proc)) {
+        fwrite(STDERR, "cannot spawn child process for $cmd\n");
+        return ['status' => 500, 'body' => '', 'sentinel' => null];
+    }
+    fclose($pipes[0]); // close stdin
+    $stdout = stream_get_contents($pipes[1]);
+    $stderr = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    $exitCode = proc_close($proc);
+
+    if ($exitCode !== 0 && $exitCode !== 255) {
+        fwrite(STDERR, "embed.php exited with $exitCode: $stderr\n");
+    }
+
+    // Parse the JSON response from the child.
+    $result = json_decode($stdout, true);
+    if (is_array($result) && isset($result['status'])) {
+        return [
+            'status' => (int) $result['status'],
+            'body' => (string) ($result['body'] ?? ''),
+            'sentinel' => array_key_exists('sentinel', $result) ? (int) $result['sentinel'] : null,
+        ];
+    }
+
+    // Fallback: try to extract status from stderr.
+    if (preg_match('/^(\d{3})$/', trim($stderr), $m)) {
+        return ['status' => (int) $m[1], 'body' => (string) $stdout, 'sentinel' => null];
+    }
+
+    return ['status' => 500, 'body' => (string) $stdout . $stderr, 'sentinel' => null];
+}
+
+function request(string $action, array $get = [], array $server = [], array $post = []): array
+{
+    return run_app($server, array_merge(['action' => $action], $get), $post);
+}

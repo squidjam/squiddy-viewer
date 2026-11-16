@@ -1,4 +1,0 @@
-<?php
-/* Placeholder. The real application is index.php, which is complete and
- * self-contained: copy it to a web root as index.php and it runs. This file
- * is being removed; nothing depends on it. */

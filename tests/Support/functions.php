@@ -1,1 +1,102 @@
-PD9waHAKZGVjbGFyZShzdHJpY3RfdHlwZXM9MSk7CgovKioKICogQXNzZXJ0aW9uIGhlbHBlcnMuIE5vIGZyYW1ld29yaywgaW4ga2VlcGluZyB3aXRoIHRoZSBwcm9qZWN0J3MgemVyby1kZXBlbmRlbmN5CiAqIHJ1bGU6IG9uZSBjb3VudGVyIHBlciBvdXRjb21lLCBvbmUgc3VtbWFyeSwgZXhpdCBzdGF0dXMgMSBvbiBhbnkgZmFpbHVyZS4KICovCgpwdXRlbnYoJ1ZJRVdFUl9URVNUX1JPT1Q9JyAuIChnZXRlbnYoJ1ZJRVdFUl9URVNUX1JPT1QnKSA/OiBkaXJuYW1lKF9fRElSX18pIC4gJy9maXh0dXJlcy9yb290JykpOwoKZmluYWwgY2xhc3MgVmlld2VyVGVzdAp7CiAgICBwdWJsaWMgc3RhdGljIHN0cmluZyAkZ3JvdXAgPSAnJzsKICAgIHB1YmxpYyBzdGF0aWMgaW50ICRwYXNzID0gMDsKICAgIHB1YmxpYyBzdGF0aWMgaW50ICRmYWlsID0gMDsKICAgIHB1YmxpYyBzdGF0aWMgaW50ICRza2lwID0gMDsKICAgIC8qKiBAdmFyIGxpc3Q8c3RyaW5nPiAqLwogICAgcHVibGljIHN0YXRpYyBhcnJheSAkZmFpbHVyZXMgPSBbXTsKICAgIC8qKiBAdmFyIGFycmF5PHN0cmluZyxzdHJpbmc+ICovCiAgICBwdWJsaWMgc3RhdGljIGFycmF5ICRzbmlwcGV0cyA9IFtdOwoKICAgIHB1YmxpYyBzdGF0aWMgZnVuY3Rpb24gZ3JvdXAoc3RyaW5nICRuYW1lKTogdm9pZAogICAgewogICAgICAgIHNlbGY6OiRncm91cCA9ICRuYW1lOwogICAgICAgIGVjaG8gIlxuIiAuICRuYW1lIC4gIlxuIiAuIHN0cl9yZXBlYXQoJy0nLCBzdHJsZW4oJG5hbWUpKSAuICJcbiI7CiAgICB9CgogICAgcHVibGljIHN0YXRpYyBmdW5jdGlvbiBvayhzdHJpbmcgJHdoYXQsIGJvb2wgJGNvbmRpdGlvbiwgc3RyaW5nICRkZXRhaWwgPSAnJyk6IHZvaWQKICAgIHsKICAgICAgICBpZiAoJGNvbmRpdGlvbikgewogICAgICAgICAgICBzZWxmOjokcGFzcysrOwogICAgICAgICAgICBlY2hvICcgIG9rICAgJyAuICR3aGF0IC4gIlxuIjsKICAgICAgICAgICAgcmV0dXJuOwogICAgICAgIH0KICAgICAgICBzZWxmOjokZmFpbCsrOwogICAgICAgICRsaW5lID0gc2VsZjo6JGdyb3VwIC4gJyAvICcgLiAkd2hhdCAuICgkZGV0YWlsICE9PSAnJyA/ICcg4oCUICcgLiAkZGV0YWlsIDogJycpOwogICAgICAgIHNlbGY6OiRmYWlsdXJlc1tdID0gJGxpbmU7CiAgICAgICAgZWNobyAnICBGQUlMICcgLiAkd2hhdCAuICgkZGV0YWlsICE9PSAnJyA/ICcg4oCUICcgLiAkZGV0YWlsIDogJycpIC4gIlxuIjsKICAgIH0KCiAgICBwdWJsaWMgc3RhdGljIGZ1bmN0aW9uIHNhbWUoc3RyaW5nICR3aGF0LCAkZXhwZWN0ZWQsICRhY3R1YWwpOiB2b2lkCiAgICB7CiAgICAgICAgc2VsZjo6b2soCiAgICAgICAgICAgICR3aGF0LAogICAgICAgICAgICAkZXhwZWN0ZWQgPT09ICRhY3R1YWwsCiAgICAgICAgICAgICdleHBlY3RlZCAnIC4gdmFyX2V4cG9ydCgkZXhwZWN0ZWQsIHRydWUpIC4gJywgZ290ICcgLiB2YXJfZXhwb3J0KCRhY3R1YWwsIHRydWUpCiAgICAgICAgKTsKICAgIH0KCiAgICBwdWJsaWMgc3RhdGljIGZ1bmN0aW9uIHNraXAoc3RyaW5nICR3aGF0LCBzdHJpbmcgJHdoeSk6IHZvaWQKICAgIHsKICAgICAgICBzZWxmOjokc2tpcCsrOwogICAgICAgIGVjaG8gJyAgc2tpcCAnIC4gJHdoYXQgLiAnICgnIC4gJHdoeSAuICIpXG4iOwogICAgfQoKICAgIHB1YmxpYyBzdGF0aWMgZnVuY3Rpb24gc3VtbWFyeSgpOiBpbnQKICAgIHsKICAgICAgICAkdG90YWwgPSBzZWxmOjokcGFzcyArIHNlbGY6OiRmYWlsOwogICAgICAgIGVjaG8gIlxuIiAuICdTdW1tYXJ5JyAuICJcbiIgLiBzdHJfcmVwZWF0KCctJywgNykgLiAiXG4iOwogICAgICAgIGVjaG8gc2VsZjo6JHBhc3MgLiAnIHBhc3NlZCwgJyAuIHNlbGY6OiRmYWlsIC4gJyBmYWlsZWQsICcgLiBzZWxmOjokc2tpcAogICAgICAgICAgICAuICcgc2tpcHBlZCAoJyAuICR0b3RhbCAuICIgYXNzZXJ0aW9ucylcbiI7CiAgICAgICAgaWYgKHNlbGY6OiRmYWlsID4gMCkgewogICAgICAgICAgICBlY2hvICJcbkZhaWx1cmVzOlxuIjsKICAgICAgICAgICAgZm9yZWFjaCAoc2VsZjo6JGZhaWx1cmVzIGFzICRmYWlsdXJlKSB7CiAgICAgICAgICAgICAgICBlY2hvICcgIC0gJyAuICRmYWlsdXJlIC4gIlxuIjsKICAgICAgICAgICAgfQogICAgICAgICAgICByZXR1cm4gMTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIDA7CiAgICB9Cn0KCmZ1bmN0aW9uIGdyb3VwKHN0cmluZyAkbmFtZSk6IHZvaWQgeyBWaWV3ZXJUZXN0Ojpncm91cCgkbmFtZSk7IH0KZnVuY3Rpb24gb2soc3RyaW5nICR3aGF0LCBib29sICRjb25kaXRpb24sIHN0cmluZyAkZGV0YWlsID0gJycpOiB2b2lkIHsgVmlld2VyVGVzdDo6b2soJHdoYXQsICRjb25kaXRpb24sICRkZXRhaWwpOyB9CmZ1bmN0aW9uIHNhbWUoc3RyaW5nICR3aGF0LCAkZXhwZWN0ZWQsICRhY3R1YWwpOiB2b2lkIHsgVmlld2VyVGVzdDo6c2FtZSgkd2hhdCwgJGV4cGVjdGVkLCAkYWN0dWFsKTsgfQpmdW5jdGlvbiBza2lwKHN0cmluZyAkd2hhdCwgc3RyaW5nICR3aHkpOiB2b2lkIHsgVmlld2VyVGVzdDo6c2tpcCgkd2hhdCwgJHdoeSk7IH0KZnVuY3Rpb24gYXBwX3NvdXJjZV9oZXJlKCk6IHN0cmluZyB7IHJldHVybiBhcHBfc291cmNlKCk7IH0KCi8qKiBFeHRyYWN0IGEgYGRlZmluZSgnTkFNRScsIHZhbHVlKTtgIGV4cHJlc3Npb24gZnJvbSB0aGUgc291cmNlLiAqLwpmdW5jdGlvbiBkZWZpbmVfb2Yoc3RyaW5nICRzb3VyY2UsIHN0cmluZyAkbmFtZSk6ID9zdHJpbmcKewogICAgaWYgKHByZWdfbWF0Y2goIi9kZWZpbmVcKCciIC4gcHJlZ19xdW90ZSgkbmFtZSwgJy8nKSAuICInXHMqLFxzKiguKj8pXCk7L3MiLCAkc291cmNlLCAkbSkgIT09IDEpIHsKICAgICAgICByZXR1cm4gbnVsbDsKICAgIH0KICAgIHJldHVybiB0cmltKCRtWzFdKTsKfQoKLyoqIEV4dHJhY3QgYSBjb21tYS1zZXBhcmF0ZWQgUEhQIGFycmF5IGxpdGVyYWwgb2Ygc2luZ2xlLXF1b3RlZCBzdHJpbmdzLiAqLwpmdW5jdGlvbiBzdHJpbmdfbGlzdChzdHJpbmcgJGxpdGVyYWwpOiBhcnJheQp7CiAgICByZXR1cm4gcHJlZ19yZXBsYWNlKCcvW15hLXowLTldKy8nLCAnJywgc3RydG9sb3dlcihzdHJfcmVwbGFjZShbIiciLCAnIicsICcgJ10sICcnLCAkbGl0ZXJhbCkpKSA9PT0gJycKICAgICAgICA/IFtdCiAgICAgICAgOiBhcnJheV92YWx1ZXMoYXJyYXlfZmlsdGVyKGFycmF5X21hcCgKICAgICAgICAgICAgc3RhdGljIGZuIChzdHJpbmcgJHMpOiBzdHJpbmcgPT4gdHJpbSgkcywgIiBcdFxuXHJcMFx4MEInXCIiKSwKICAgICAgICAgICAgZXhwbG9kZSgnLCcsIHN0cl9yZXBsYWNlKFsnWycsICddJ10sICcnLCAkbGl0ZXJhbCkpCiAgICAgICAgKSwgc3RhdGljIGZuIChzdHJpbmcgJHMpOiBib29sID0+ICRzICE9PSAnJykpOwp9Cg==
+<?php
+declare(strict_types=1);
+
+/**
+ * Assertion helpers. No framework, in keeping with the project's zero-dependency
+ * rule: one counter per outcome, one summary, exit status 1 on any failure.
+ */
+
+putenv('VIEWER_TEST_ROOT=' . (getenv('VIEWER_TEST_ROOT') ?: dirname(dirname(__DIR__)) . '/tests/fixtures/root'));
+
+final class ViewerTest
+{
+    public static string $group = '';
+    public static int $pass = 0;
+    public static int $fail = 0;
+    public static int $skip = 0;
+    /** @var list<string> */
+    public static array $failures = [];
+    /** @var array<string,string> */
+    public static array $snippets = [];
+
+    public static function group(string $name): void
+    {
+        self::$group = $name;
+        echo "\n" . $name . "\n" . str_repeat('-', strlen($name)) . "\n";
+    }
+
+    public static function ok(string $what, bool $condition, string $detail = ''): void
+    {
+        if ($condition) {
+            self::$pass++;
+            echo '  ok   ' . $what . "\n";
+            return;
+        }
+        self::$fail++;
+        $line = self::$group . ' / ' . $what . ($detail !== '' ? ' — ' . $detail : '');
+        self::$failures[] = $line;
+        echo '  FAIL ' . $what . ($detail !== '' ? ' — ' . $detail : '') . "\n";
+    }
+
+    public static function same(string $what, $expected, $actual): void
+    {
+        self::ok(
+            $what,
+            $expected === $actual,
+            'expected ' . var_export($expected, true) . ', got ' . var_export($actual, true)
+        );
+    }
+
+    public static function skip(string $what, string $why): void
+    {
+        self::$skip++;
+        echo '  skip ' . $what . ' (' . $why . ")\n";
+    }
+
+    public static function summary(): int
+    {
+        $total = self::$pass + self::$fail;
+        echo "\n" . 'Summary' . "\n" . str_repeat('-', 7) . "\n";
+        echo self::$pass . ' passed, ' . self::$fail . ' failed, ' . self::$skip
+            . ' skipped (' . $total . " assertions)\n";
+        if (self::$fail > 0) {
+            echo "\nFailures:\n";
+            foreach (self::$failures as $failure) {
+                echo '  - ' . $failure . "\n";
+            }
+            return 1;
+        }
+        return 0;
+    }
+}
+
+function group(string $name): void { ViewerTest::group($name); }
+function ok(string $what, bool $condition, string $detail = ''): void { ViewerTest::ok($what, $condition, $detail); }
+function same(string $what, $expected, $actual): void { ViewerTest::same($what, $expected, $actual); }
+function skip(string $what, string $why): void { ViewerTest::skip($what, $why); }
+function app_source_here(): string { return app_source(); }
+
+/** Extract a `define('NAME', value);` expression from the source. */
+function define_of(string $source, string $name): ?string
+{
+    if (preg_match("/define\('" . preg_quote($name, '/') . "'\s*,\s*(.*?)\);/s", $source, $m) !== 1) {
+        return null;
+    }
+    $value = trim($m[1]);
+    // Strip surrounding quotes from string literals.
+    if (preg_match('/^["\'](.*)["\']$/', $value, $qm) === 1) {
+        $value = $qm[1];
+    }
+    return $value;
+}
+
+/** Extract a comma-separated PHP array literal of single-quoted strings. */
+function string_list(string $literal): array
+{
+    return preg_replace('/[^a-z0-9]+/', '', strtolower(str_replace(["'", '"', ' '], '', $literal))) === ''
+        ? []
+        : array_values(array_filter(array_map(
+            static fn (string $s): string => trim($s, " \t\n\r\0\x0B'\""),
+            explode(',', str_replace(['[', ']'], '', $literal))
+        ), static fn (string $s): bool => $s !== ''));
+}

@@ -1,1 +1,1214 @@
-IyBzcXVpZGR5LXZpZXdlcgoKQSBzaW5nbGUtZmlsZSwgYXV0aGVudGljYXRlZCBwaG90byBhbmQgdmlkZW8gdmlld2VyIGZvciBhIHBlcnNvbmFsIHBob3RvIGFyY2hpdmUuCgpFdmVyeXRoaW5nIGxpdmVzIGluIG9uZSBQSFAgZmlsZS4gVGhlcmUgaXMgbm8gQ29tcG9zZXIsIG5vIGZyYW1ld29yaywgbm8gYnVpbGQgc3RlcCBhbmQgbm8KZGF0YWJhc2UuIFlvdSBkcm9wIHRoZSBmaWxlIG9uIGEgd2ViIHNlcnZlciwgcG9pbnQgaXQgYXQgYSBmb2xkZXIgb2YgcGhvdG9zIHRoYXQgc2l0cyBvdXRzaWRlCnRoZSB3ZWIgcm9vdCwgYW5kIGdldCBhIGRhcmstcm9vbSB2aWV3aW5nIGV4cGVyaWVuY2U6IGEgZnVsbC12aWV3cG9ydCBzbGlkZXIgZm9yIHRoZSBjdXJyZW50CmZvbGRlciwgYSBmaWxtc3RyaXAgZHJhd2VyLCBhIHN1YmZvbGRlciByaWJib24sIGJ5dGUtZXhhY3Qgb3JpZ2luYWwgZG93bmxvYWRzLCBHb29nbGUgc2lnbi1pbgpyZXN0cmljdGVkIHRvIG9uZSBhY2NvdW50LCBhbmQgYSBRdWlja1RpbWUtc3R5bGUgb3ZlcmxheSBwbGF5ZXIgZm9yIHZpZGVvLgoKLS0tCgojIyBUYWJsZSBvZiBjb250ZW50cwoKMS4gW1doYXQgaXQgZG9lc10oIzEtd2hhdC1pdC1kb2VzKQoyLiBbU2NyZWVucyBhbmQgaW50ZXJhY3Rpb25zXSgjMi1zY3JlZW5zLWFuZC1pbnRlcmFjdGlvbnMpCjMuIFtBcmNoaXRlY3R1cmVdKCMzLWFyY2hpdGVjdHVyZSkKNC4gW0RpcmVjdG9yeSBsYXlvdXQgYW5kIGRlcGxveW1lbnRdKCM0LWRpcmVjdG9yeS1sYXlvdXQtYW5kLWRlcGxveW1lbnQpCjUuIFtDb25maWd1cmF0aW9uIHJlZmVyZW5jZV0oIzUtY29uZmlndXJhdGlvbi1yZWZlcmVuY2UpCjYuIFtSb3V0aW5nIHJlZmVyZW5jZV0oIzYtcm91dGluZy1yZWZlcmVuY2UpCjcuIFtTZWN1cml0eSBtb2RlbF0oIzctc2VjdXJpdHktbW9kZWwpCjguIFtHb29nbGUgT0F1dGggc2V0dXBdKCM4LWdvb2dsZS1vYXV0aC1zZXR1cCkKOS4gW0ltYWdlczogc3RyZWFtaW5nLCByZXNpemluZyBhbmQgZG93bmxvYWRzXSgjOS1pbWFnZXMtc3RyZWFtaW5nLXJlc2l6aW5nLWFuZC1kb3dubG9hZHMpCjEwLiBbVmlkZW86IHBvc3RlcnMsIHNlZWtpbmcgYW5kIHRoZSBwbGF5ZXJdKCMxMC12aWRlby1wb3N0ZXJzLXNlZWtpbmctYW5kLXRoZS1wbGF5ZXIpCjExLiBbVGhlIGZsZXgtc2xpZGVyIGludGVncmF0aW9uXSgjMTEtdGhlLWZsZXgtc2xpZGVyLWludGVncmF0aW9uKQoxMi4gW1JlbmRlcmluZyBhbmQgdmlld3BvcnQgcnVsZXNdKCMxMi1yZW5kZXJpbmctYW5kLXZpZXdwb3J0LXJ1bGVzKQoxMy4gW0tleWJvYXJkIHNob3J0Y3V0c10oIzEzLWtleWJvYXJkLXNob3J0Y3V0cykKMTQuIFtDYWNoaW5nIGFuZCB0aGUgdGVtcCBkaXJlY3RvcnldKCMxNC1jYWNoaW5nLWFuZC10aGUtdGVtcC1kaXJlY3RvcnkpCjE1LiBbVGVzdHNdKCMxNS10ZXN0cykKMTYuIFtUcm91Ymxlc2hvb3RpbmddKCMxNi10cm91Ymxlc2hvb3RpbmcpCjE3LiBbT3BlcmF0aW9uYWwgY2hlY2tsaXN0XSgjMTctb3BlcmF0aW9uYWwtY2hlY2tsaXN0KQoxOC4gW1JlcG9zaXRvcnkgbGF5b3V0XSgjMTgtcmVwb3NpdG9yeS1sYXlvdXQpCjE5LiBbTGljZW5jZSBhbmQgY3JlZGl0c10oIzE5LWxpY2VuY2UtYW5kLWNyZWRpdHMpCgotLS0KCiMjIDEuIFdoYXQgaXQgZG9lcwoKfCBDYXBhYmlsaXR5IHwgRGV0YWlsIHwKfCAtLS0gfCAtLS0gfAp8IEJyb3dzZSBmb2xkZXJzIHwgTmF0dXJhbGx5IHNvcnRlZCAoYHBob3RvMmAgYmVmb3JlIGBwaG90bzEwYCksIGhpZGRlbiBmaWxlcyBhbmQgZG90LWRpcmVjdG9yaWVzIGV4Y2x1ZGVkIHwKfCBWaWV3IHBob3RvcyB8IEZ1bGwtdmlld3BvcnQgc2xpZGVyLCBgb2JqZWN0LWZpdDogY29udGFpbmAsIG5vIGNyb3BwaW5nLCBubyBwYWdl
+# squiddy-viewer
+
+A single-file, authenticated photo and video viewer for a personal photo archive.
+
+Everything lives in one PHP file. There is no Composer, no framework, no build step and no
+database. You drop the file on a web server, point it at a folder of photos that sits outside
+the web root, and get a dark-room viewing experience: a full-viewport slider for the current
+folder, a filmstrip drawer, a subfolder ribbon, byte-exact original downloads, Google sign-in
+restricted to one account, and a QuickTime-style overlay player for video.
+
+---
+
+## Table of contents
+
+1. [What it does](#1-what-it-does)
+2. [Screens and interactions](#2-screens-and-interactions)
+3. [Architecture](#3-architecture)
+4. [Directory layout and deployment](#4-directory-layout-and-deployment)
+5. [Configuration reference](#5-configuration-reference)
+6. [Routing reference](#6-routing-reference)
+7. [Security model](#7-security-model)
+8. [Google OAuth setup](#8-google-oauth-setup)
+9. [Images: streaming, resizing and downloads](#9-images-streaming-resizing-and-downloads)
+10. [Video: posters, seeking and the player](#10-video-posters-seeking-and-the-player)
+11. [The flex-slider integration](#11-the-flex-slider-integration)
+12. [Rendering and viewport rules](#12-rendering-and-viewport-rules)
+13. [Keyboard shortcuts](#13-keyboard-shortcuts)
+14. [Caching and the temp directory](#14-caching-and-the-temp-directory)
+15. [Tests](#15-tests)
+16. [Troubleshooting](#16-troubleshooting)
+17. [Operational checklist](#17-operational-checklist)
+18. [Repository layout](#18-repository-layout)
+19. [Licence and credits](#19-licence-and-credits)
+
+---
+
+## 1. What it does
+
+| Capability | Detail |
+| --- | --- |
+| Browse folders | Naturally sorted (`photo2` before `photo10`), hidden files and dot-directories excluded |
+| View photos | Full-viewport slider, `object-fit: contain`, no cropping, no page scrollbars |
+| View video | Poster frame in the slider, click to open a QuickTime-style overlay with full controls |
+| Download | Always the untouched, full-resolution original — never a resized copy |
+| Preview fast | A viewport-sized cache (max 2048 px, quality 85) is generated on demand when GD is present |
+| Authenticate | Google OAuth 2.0 authorization code flow with PKCE, restricted to one email address |
+| Stay private | Every byte, including image downloads, is routed through the PHP file and checked against the session |
+
+The whole application is `index.php`. Nothing else needs to be deployed.
+
+---
+
+## 2. Screens and interactions
+
+### 2.1 Login screen
+
+A centred dark card with a Google sign-in button. Shown for any request that is not
+authenticated and not a binary asset route. If the configuration block still contains the
+placeholder values, the card additionally shows a "Setup required" note, and `?action=login`
+refuses with HTTP 500 rather than sending you to Google with a fake client ID.
+
+### 2.2 Message screen
+
+Used for every non-recoverable state: 400 (HTTP refused), 403 (account not authorized),
+404 (folder or file not found), 405 (wrong method), 415 (unsupported media type), 500 (not
+configured, photo directory missing), 502 (Google unreachable). Each shows the status code, a
+plain-language explanation and, where one makes sense, a single button back to a safe place.
+
+### 2.3 Explorer
+
+Three stacked regions:
+
+**Topbar — 56 px (44 px in phone landscape).** Left to right:
+
+- Home button (`/`) — jumps to the archive root.
+- Parent button (`..`) — disabled at the root (`opacity: 0.35; pointer-events: none`).
+- Breadcrumbs — truncated with an ellipsis on narrow screens, with Root and the current folder
+  always remaining clickable.
+- Centre — active filename (ellipsised, full name in `title`), and a metadata line carrying
+  `3 / 24 • 4032×3024 • 4.2 MB` plus the modified date. Below 480 px the details collapse into
+  a `ⓘ` popover so the bar never wraps.
+- Right — grid toggle (`G`), a high-contrast Download pill, and the logout button. Below
+  480 px the Download label drops to icon-only.
+
+**Subfolder ribbon — 52 px (40 px in phone landscape).** A horizontally scrollable row of
+folder chips, each showing a folder icon, the name and a count of visible entries inside. When
+the current folder has no subfolders the whole bar collapses to zero height so the photograph
+gets those pixels back.
+
+**Stage.** The slider itself, sized `calc(100dvh - topbar - folderbar)`, filled with the
+current folder's photos and videos.
+
+### 2.4 Thumbnail drawer
+
+A slide-over panel of square thumbnails for the current folder, opened with `G` or the grid
+button. The active thumbnail is outlined in the accent colour. Clicking a thumbnail jumps the
+slider to it; closing the drawer returns focus to the grid button. Video thumbnails carry a
+small play glyph.
+
+### 2.5 Empty states
+
+- **Subfolders but no images** — a centred panel of clickable folder cards.
+- **Completely empty** — "No photos or folders here" with a prominent Back to Parent button.
+
+### 2.6 Video player
+
+A modal overlay that copies the desktop QuickTime Player aesthetic: a cinematic dark scrim, a
+translucent blurred control bar (`rgba(30, 30, 30, 0.75)`, `backdrop-filter: blur(12px)`,
+8 px radius, soft drop shadow) and monospaced, tabular time readouts so the numbers do not
+jitter as they count.
+
+---
+
+## 3. Architecture
+
+A single request walks through this pipeline:
+
+```text
+HTTP request
+  │
+  ├─ 1. Configuration constants            (defined at the top of the file)
+  ├─ 2. Security headers + CSP nonce       (random_bytes, per response)
+  ├─ 3. HTTPS check                       (400 before any session exists)
+  ├─ 4. Session bootstrap                 (strict mode, Lax, HttpOnly, idle + absolute TTL)
+  ├─ 5. Action router                     ($_GET['action'], default "browse")
+  │      ├─ login / oauth_callback        public
+  │      ├─ logout                        POST + CSRF, authenticated
+  │      ├─ stream / download / poster    authenticated, binary
+  │      └─ browse                        authenticated, HTML
+  ├─ 6. Helper layer
+  │      resolveSafePath()  detectMime()  scanDirectoryContents()
+  │      getOrCreateViewResizedImage()    getOrCreateVideoPoster()
+  │      sendFile()         httpJson()    e()  formatBytes()  url()
+  └─ 7. View renderers                    renderHead() renderExplorerView() …
+```
+
+The file is organised in numbered sections so the flow above is readable top to bottom:
+
+| Section | Contents |
+| --- | --- |
+| 1 | Configuration block — the only part you edit |
+| 2 | Security headers, HTTPS guard, session initialisation |
+| 3 | Helper functions |
+| 4 | Action router |
+| 5 | Views (head, login, message, explorer) |
+
+### 3.1 Design decisions worth knowing
+
+**One file, deliberately.** No Composer, no autoloader, no `vendor/`. Copying one file is the
+entire deployment. The consequence is that helpers are functions and views are renderers
+rather than classes — chosen for legibility in a single scroll, not for testability of the
+PHP itself (see [Tests](#15-tests)).
+
+**Photos live outside the web root.** The application is the only thing the web server can
+serve. Images are never reachable by URL; they are reachable only through `index.php`, which
+means the session check happens before a single byte leaves the disk. This is the single most
+important architectural property of the project.
+
+**The asset divergence is real and intentional.** Because of the point above, there is no
+`<img src="../files/pic.jpg">` anywhere. Every image is
+`index.php?action=stream&path=…` and every download is
+`index.php?action=download&path=…`.
+
+**No client library.** No jQuery, no slider plugin, no icon font, no CSS framework. Icons are
+inline SVG, the slider is a web component, the video player is a custom element.
+
+---
+
+## 4. Directory layout and deployment
+
+### 4.1 Required layout
+
+```text
+parent_folder/
+└── photos/
+    ├── files/                 <-- PHOTO_ROOT: outside the web root, never served directly
+    │   ├── 2025-Trips/
+    │   │   ├── Barcelona/
+    │   │   │   ├── IMG_001.jpg
+    │   │   │   └── IMG_002.webp
+    │   │   └── cover.png
+    │   └── family_portrait.jpg
+    └── viewer/                <-- web server DocumentRoot
+        └── index.php          <-- the only application file
+```
+
+The application resolves the photo directory as `realpath(__DIR__ . '/../files')`, so the
+sibling relationship is not a suggestion — it is hard-coded. If `files/` is missing or not a
+directory, `PHOTOS_BASE_DIR` resolves to the empty string and every browse request shows
+"Photo folder not found" (HTTP 500).
+
+### 4.2 Web server configuration
+
+The document root must be `photos/viewer/`, not `photos/`. If you point the server at
+`photos/`, the entire archive becomes downloadable without authentication and the application
+provides no protection at all.
+
+**Nginx:**
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name photos.example.com;
+
+    root /srv/photos/viewer;
+    index index.php;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param HTTPS on;            # required: the app refuses plain HTTP
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+    }
+
+    client_max_body_size 1m;               # nothing is uploaded; keep it small
+}
+
+server {
+    listen 80;
+    server_name photos.example.com;
+    return 301 https://$host$request_uri;
+}
+```
+
+**Apache** (`.htaccess` is not required, but if you add one, keep it inside `viewer/`):
+
+```apache
+<VirtualHost *:443>
+    ServerName photos.example.com
+    DocumentRoot /srv/photos/viewer
+    SSLEngine on
+    SSLCertificateFile      /etc/letsencrypt/live/photos.example.com/fullchain.pem
+    SSLCertificateKeyFile   /etc/letsencrypt/live/photos.example.com/privkey.pem
+
+    <Directory /srv/photos/viewer>
+        AllowOverride None
+        Require all granted
+    </Directory>
+
+    # Defence in depth: even a misconfigured DocumentRoot cannot serve the archive.
+    <Directory /srv/photos/files>
+        Require all denied
+    </Directory>
+</VirtualHost>
+```
+
+### 4.3 PHP requirements
+
+| Requirement | Detail |
+| --- | --- |
+| PHP | 8.1 or newer (`never` return types, `str_contains`, `match`, `??=`) |
+| Required extensions | `curl`, `fileinfo`, `json`, `session` |
+| Optional extensions | `gd` (viewport resizing), `exif` (JPEG auto-rotation), `posix` (cache ownership check) |
+| Optional binary | `ffmpeg` (server-side video poster frames) |
+| HTTPS | Mandatory. The application returns HTTP 400 for plain HTTP unless the localhost escape hatch is enabled |
+
+Check your host with:
+
+```bash
+php -v
+php -m | grep -E 'curl|fileinfo|json|session|gd|exif'
+php -l index.php
+```
+
+### 4.4 Installation
+
+```bash
+# 1. Create the layout
+mkdir -p /srv/photos/viewer /srv/photos/files
+cp index.php /srv/photos/viewer/index.php
+
+# 2. Add photos (folders inside files/ become browsable folders)
+cp -r ~/Pictures/2025-Trips /srv/photos/files/
+
+# 3. Permissions: PHP must be able to read files/, and nothing else
+chown -R www-data:www-data /srv/photos/files
+find /srv/photos/files -type d -exec chmod 755 {} \;
+find /srv/photos/files -type f -exec chmod 644 {} \;
+
+# 4. Edit the CONFIGURATION block at the top of index.php, then verify
+php -l /srv/photos/viewer/index.php
+```
+
+Then open `https://your-domain/` and sign in.
+
+---
+
+## 5. Configuration reference
+
+Every tunable sits in the `CONFIGURATION` block at the top of `index.php`. Nothing below the
+block needs editing.
+
+### 5.1 Sign-in
+
+| Constant | Default | Meaning |
+| --- | --- | --- |
+| `GOOGLE_CLIENT_ID` | `'YOUR_CLIENT_ID.apps.googleusercontent.com'` | OAuth client ID from the Google Cloud console |
+| `GOOGLE_CLIENT_SECRET` | `'YOUR_CLIENT_SECRET'` | OAuth client secret |
+| `GOOGLE_REDIRECT_URI` | `'https://your-domain.com/index.php?action=oauth_callback'` | Must match the console entry character for character, including the query string |
+| `ALLOWED_EMAIL` | `'your.personal.email@gmail.com'` | The **only** account permitted to sign in. Compared case-insensitively |
+| `ALLOWED_GOOGLE_SUB` | `''` | Optional second lock. Set to your numeric Google `sub` after the first login to bind the archive to that specific account even if the email is renamed |
+
+`isConfigured()` treats any value beginning `YOUR_`, a redirect URI containing
+`your-domain.com`, or an `ALLOWED_EMAIL` beginning `your.personal` as unconfigured. While
+unconfigured the login card shows a "Setup required" note and `?action=login` returns 500.
+
+### 5.2 Paths and limits
+
+| Constant | Default | Meaning |
+| --- | --- | --- |
+| `PHOTOS_BASE_DIR` | `realpath(__DIR__ . '/../files') ?: ''` | Absolute path to the archive. Do not hard-code it; the `__DIR__` form survives moves |
+| `ENABLE_VIEW_RESIZE` | `true` | Serve viewport-sized copies for display. Downloads are never affected |
+| `VIEW_MAX_DIMENSION` | `2048` | Longest edge of a generated view image |
+| `THUMB_MAX_DIMENSION` | `480` | Longest edge of drawer thumbnails |
+| `MAX_DECODE_PIXELS` | `40000000` | Refuse to decode images above this pixel count (40 MP) to bound GD memory |
+| `ALLOWED_EXTENSIONS` | `['jpg','jpeg','png','gif','webp','avif']` | Photo extensions, lowercase, no dots |
+| `ALLOWED_VIDEO_EXTENSIONS` | `['mp4','m4v','mov','webm']` | Video extensions opened in the overlay player |
+| `FFMPEG_PATH` | `''` | Absolute path to ffmpeg, or `''` to try `ffmpeg` on `PATH` |
+
+### 5.3 Session and transport
+
+| Constant | Default | Meaning |
+| --- | --- | --- |
+| `SESSION_NAME` | `'__Host-PhotoVaultSess'` | Cookie name. The `__Host-` prefix is dropped automatically on plain HTTP, because browsers reject the prefix without `Secure` |
+| `SESSION_TTL_SECONDS` | `86400` | Idle **and** absolute lifetime (24 h). Both are enforced |
+| `OAUTH_TTL_SECONDS` | `600` | How long an unfinished sign-in attempt stays valid |
+| `ALLOW_INSECURE_LOCALHOST` | `false` | Development escape hatch. Only honoured for a request from `127.0.0.1` or `::1`. **Never enable in production** |
+
+Extending the extension list is safe — `detectMime()` maps each extension to an explicit MIME
+allow-list, so adding an extension without adding a matching MIME entry simply refuses the
+file. It fails closed, not open.
+
+---
+
+## 6. Routing reference
+
+Everything is dispatched from `$_GET['action']`. The default is `browse`.
+
+| Action | Method | Auth | Purpose |
+| --- | --- | --- | --- |
+| `browse` (default) | GET | yes | Renders the login card when signed out, the explorer when signed in. `dir` selects the folder |
+| `login` | GET | no | Generates `state`, `nonce` and a PKCE verifier, then redirects to Google |
+| `oauth_callback` | GET | no | Verifies `state` and the transaction age, exchanges the code, validates the ID token, regenerates the session, redirects to `index.php` |
+| `logout` | POST | yes | Requires a valid CSRF token. Destroys the session and redirects to `index.php` |
+| `stream` | GET, HEAD | yes | Serves the viewport-optimised image inline, or the video for playback. Supports ETag and byte ranges |
+| `download` | GET, HEAD | yes | Serves the untouched original with `Content-Disposition: attachment`. Never resized, never ranged |
+| `poster` | GET, HEAD | yes | Serves a cached JPEG poster frame for a video, generated with ffmpeg when available |
+| anything else | — | yes | 404 message page |
+
+`?dir=` is a path relative to the archive root: `?dir=2025-Trips/Barcelona`. `?path=` is a path
+relative to the archive root pointing at a file: `?path=2025-Trips/Barcelona/IMG_001.jpg`.
+Both are resolved through `resolveSafePath()` before anything touches the filesystem.
+
+URLs are built by `url()`, which emits RFC 3986 query strings, so folder names with spaces,
+accents or emoji round-trip correctly:
+
+```php
+url(['dir' => '2025-Trips/Barcelona'])   // index.php?dir=2025-Trips%2FBarcelona
+```
+
+---
+
+## 7. Security model
+
+Security is the primary design requirement of this project. This section documents what is
+enforced, and why each control exists.
+
+### 7.1 Authentication and single-account enforcement
+
+**Session hardening, applied before `session_start()`:**
+
+- `session.use_strict_mode = 1` — a client-supplied session ID that the server never issued is
+  rejected, defeating session fixation by cookie injection.
+- `session.use_only_cookies = 1` — session IDs are never accepted from the URL.
+- `session.use_trans_sid = 0` — no session IDs are appended to links.
+- Cookie parameters: `HttpOnly`, `Secure` when the request is HTTPS, `SameSite=Lax`.
+- `gc_maxlifetime` is set to `SESSION_TTL_SECONDS` so the garbage collector agrees with the
+  application's own timeout.
+
+**Why `SameSite=Lax` and not `Strict`.** Google's redirect back to `oauth_callback` is a
+top-level cross-site navigation. Under `Strict`, the browser withholds the session cookie on
+that request, the server sees no session, and the CSRF `state` comparison fails — every login
+breaks. `Lax` sends the cookie on top-level navigations, which is exactly the case the OAuth
+callback needs.
+
+**Timeouts.** `last_activity` is refreshed on every request; `created_at` is set once at login.
+A session is destroyed and re-created when *either* exceeds `SESSION_TTL_SECONDS`, so an
+actively used session still expires after 24 hours.
+
+**OAuth hardening beyond the basics:**
+
+| Control | Why it is there |
+| --- | --- |
+| `state` compared with `hash_equals()` | Constant-time comparison; prevents timing leaks |
+| `state` unset before comparison | Single use — a replayed callback cannot pass |
+| `oauth_started` timestamp | An unfinished attempt older than `OAUTH_TTL_SECONDS` is refused |
+| `nonce` in the authorization request, verified in the ID token | Prevents ID-token replay from a different session |
+| PKCE (`code_challenge` S256, `code_verifier` on exchange) | Binds the authorization code to this browser session |
+| `unset()` of all transaction values on any outcome | No state survives a failure |
+| `session_regenerate_id(true)` on success **and on rejection** | A hostile session ID cannot outlive a denied attempt |
+| `aud`, `iss`, `exp` claims verified | The token really came from Google, for this client, and is still valid |
+| `email_verified` must be `true` | An unverified address cannot claim the allowed email |
+| Email compared with `strcasecmp()` after trimming | Matches Google's case-insensitive handling |
+| `sub` compared with `hash_equals()` when `ALLOWED_GOOGLE_SUB` is set | Second lock, immune to email reassignment |
+| Failures logged with `error_log()`, never echoed | An attacker learns nothing about which check failed |
+
+**Default-deny.** `requireAuth()` runs at the top of every route except `login` and
+`oauth_callback`. Unauthenticated requests to a binary endpoint receive a bare `401` with an
+empty body; unauthenticated requests to the UI receive the login card. The session flag alone
+is not trusted — the email and `sub` are re-verified on every request, so changing
+`ALLOWED_EMAIL` invalidates existing sessions immediately.
+
+### 7.2 Transport
+
+Plain HTTP is refused with `400` before a session is ever created, because on HTTP the session
+cookie cannot be `Secure` and the OAuth redirect URI cannot be HTTPS. The single exception is
+`ALLOW_INSECURE_LOCALHOST`, which only applies when `REMOTE_ADDR` is a loopback address.
+`Strict-Transport-Security` is emitted on HTTPS responses.
+
+The application reads the request scheme from `$_SERVER['HTTPS']`. If you terminate TLS at a
+proxy, configure the web server or FastCGI to set `HTTPS=on` from a **trusted** source — for
+example `fastcgi_param HTTPS on;` in the vhost, or nginx's `map $http_x_forwarded_proto`. Never
+pass a client-supplied `X-Forwarded-Proto` straight through, or an attacker can convince the
+application it is on HTTPS while it is not.
+
+### 7.3 Path traversal and filesystem isolation
+
+`resolveSafePath(string $relativePath, bool $expectDir): ?string` is the single choke point for
+every filesystem access. It returns an absolute real path inside the archive, or `null`.
+
+1. Rejects null bytes.
+2. Normalises `\` to `/` and trims leading/trailing slashes.
+3. Rejects any segment that is empty, `.`, `..`, or begins with `.` — which also blocks
+   `.git`, `.env`, `.DS_Store` and `.htaccess`.
+4. Blocks `:` in segments on Windows (drive letters, NTFS alternate data streams).
+5. Fails closed if `PHOTOS_BASE_DIR` is empty or not a directory.
+6. Resolves the candidate with `realpath()`, so symlinks are followed before the jail test.
+7. **Strict jail check** — the resolved path must equal the root or start with
+   `root . DIRECTORY_SEPARATOR`.
+8. **Canonical segment re-check** — the resolved path's segments are scanned again, so a
+   symlink *inside* the jail that points at a dotfile is still refused. Relative-path checking
+   alone cannot catch this, because the symlink's own name is innocent.
+9. Requires `is_readable()`.
+10. For a directory, requires `is_dir()`; for a file, requires `is_file()` and an extension in
+    the allow-list.
+
+Because `realpath()` runs before the jail check, a symlink pointing outside `files/` resolves
+to its target and fails step 7. Because step 8 re-scans the resolved path, a symlink pointing
+*inside* the jail at `.git/config` fails step 3.
+
+### 7.4 HTTP security headers
+
+Sent on every response:
+
+```text
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Strict-Transport-Security: max-age=31536000        (HTTPS only)
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-…' https://squidjam.github.io;
+                         style-src 'self' 'unsafe-inline' https://squidjam.github.io;
+                         img-src 'self' data: blob: https://lh3.googleusercontent.com;
+                         media-src 'self'; connect-src 'self'; object-src 'none';
+                         frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+Cache-Control: no-store                            (HTML responses)
+```
+
+Notable choices:
+
+- **`script-src` uses a per-response nonce**, generated with `random_bytes(18)`, and does **not**
+  allow `'unsafe-inline'` for scripts. The only external script origin is the FlexSlider host.
+- **`style-src` needs `'unsafe-inline'`** because the explorer renders inline `<style>` blocks.
+  The nonce is also emitted there where the markup allows it.
+- **`img-src` allows `blob:`** so a poster frame captured in the browser from a `<video>`
+  element can be displayed. `script-src` does not allow `blob:` — a blob is inert data here.
+- **`object-src 'none'`** and **`frame-ancestors 'none'`** close plugin and framing vectors.
+- **`media-src 'self'`** keeps video playback on the authenticated endpoint.
+
+### 7.5 Input handling and output escaping
+
+`e()` is the only way data reaches HTML:
+
+```php
+function e(string $val): string
+{
+    return htmlspecialchars($val, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+```
+
+`ENT_QUOTES` covers both quote styles (so attribute injection is blocked), and
+`ENT_SUBSTITUTE` replaces malformed UTF-8 rather than returning an empty string, so a
+malformed filename cannot blank out a page. Every filename, folder name, `alt` attribute,
+`title` attribute and URL in the explorer passes through it.
+
+`error_log()` is the only logging channel. Nothing about which check failed is ever rendered
+to the browser.
+
+### 7.6 Media delivery
+
+- **MIME is verified, not assumed.** `detectMime()` runs `finfo` with `FILEINFO_MIME_TYPE` and
+  requires the result to appear in an explicit per-extension allow-list. A `.html` file renamed
+  to `.jpg` resolves to `text/html`, matches nothing, and gets `415`. If `finfo` is missing the
+  function returns `null` — it fails closed, and the file is not served.
+- **`X-Content-Type-Options: nosniff`** on every media response stops a browser from
+  second-guessing the type.
+- **Filenames in `Content-Disposition` are sanitised twice** — an ASCII-only form for legacy
+  clients and an RFC 5987 `filename*=UTF-8''…` form for everyone else. The value does not
+  include the directory path.
+- **`?action=download` sends `Content-Disposition: attachment` with `Cache-Control: private,
+  no-store`**, so a downloaded file cannot be resurrected from the browser cache after logout.
+  Inline media may be cached privately for a day, with `must-revalidate`.
+- **Path stripping** — the filename presented to the client is `basename()` of the *relative*
+  path, so a Windows-style `..\..\secret.jpg` cannot leak directory structure into a response
+  header.
+
+### 7.7 What the application does not do
+
+Documented so you can plan around it rather than discover it:
+
+- **No rate limiting.** There is no per-IP throttle on `login` or on media endpoints. Put the
+  archive behind a reverse proxy with a rate limit if it is exposed to the open internet.
+- **No audit log beyond `error_log()`.** Failed sign-ins are recorded; successful page views
+  are not.
+- **No CSRF token on `GET` routes.** They are read-only. Every state-changing route (`logout`)
+  is `POST` with a CSRF token.
+- **No video download.** Video streams for playback; only images have a download action. This
+  keeps `?action=download` a pure image endpoint with a single MIME policy.
+- **No upload, delete, rename or edit.** The archive is read-only by design.
+
+---
+
+## 8. Google OAuth setup
+
+### 8.1 Create the credentials
+
+1. Open the [Google Cloud console](https://console.cloud.google.com/) and create or select a
+   project. A dedicated project is easiest to reason about.
+2. **APIs & Services → OAuth consent screen.** Choose *External*, fill in an app name and your
+   support email, and add your own address as a **test user** while the app is unverified.
+   You do not need Google verification for a single-user archive — publishing status
+   *Testing* is sufficient, though test-user grants expire periodically.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID.**
+   - Application type: **Web application**.
+   - Name: anything, e.g. `Photo archive`.
+   - **Authorized redirect URIs:** add the full callback URL exactly as it appears in
+     `GOOGLE_REDIRECT_URI`:
+
+     ```text
+     https://photos.example.com/index.php?action=oauth_callback
+     ```
+
+     The host, the path **and the query string** must all match. A trailing slash difference,
+     an `http` instead of `https`, or a missing `?action=oauth_callback` produces
+     `redirect_uri_mismatch` and the login will fail every time.
+4. Copy the client ID and client secret into the configuration block.
+
+### 8.2 Scope, and why it is small
+
+The application requests `openid email profile`. That is the minimum needed to learn a verified
+address and a display name. It does **not** request Drive, Photos, Gmail or any read access to
+your Google data — and it would not be able to use them, since there is no API client beyond
+the token exchange.
+
+### 8.3 The flow, step by step
+
+```text
+Browser                    index.php                       Google
+   │  GET ?action=login        │                             │
+   ├──────────────────────────▶│                             │
+   │                           │ state, nonce, PKCE verifier │
+   │                           │ stored in the session       │
+   │  302 to accounts.google.com + client_id + redirect_uri  │
+   │◀──────────────────────────┤                             │
+   ├────────────────────────────────────────────────────────▶│
+   │                                                         │ account chooser
+   │  302 to ?action=oauth_callback&code=…&state=…           │
+   │◀────────────────────────────────────────────────────────┤
+   ├──────────────────────────▶│                             │
+   │                           │ state checked (hash_equals) │
+   │                           │ age checked (600 s)         │
+   │                           │ POST /token + code_verifier │
+   │                           ├────────────────────────────▶│
+   │                           │◀────────────────────────────┤ id_token
+   │                           │ validate aud/iss/exp/nonce  │
+   │                           │ email_verified, ALLOWED_EMAIL│
+   │                           │ session_regenerate_id(true) │
+   │  302 to index.php         │                             │
+   │◀──────────────────────────┤                             │
+```
+
+### 8.4 Locking it down further
+
+Once you have signed in successfully, your numeric `sub` is available in the ID token. Set
+`ALLOWED_GOOGLE_SUB` to that value. From then on the archive is bound to that specific Google
+account record, not merely to an email string — so even if the address is later reassigned to
+someone else, they cannot get in.
+
+You can read your `sub` by temporarily adding a log line in the callback, or by looking at any
+ID token you decode during setup. Treat it as a secret; it is not, but there is no reason to
+publish it.
+
+---
+
+## 9. Images: streaming, resizing and downloads
+
+### 9.1 The two paths, and why they differ
+
+This is the core performance decision in the project, and the reason `stream` and `download`
+are separate routes rather than one route with a flag.
+
+| | `?action=stream` | `?action=download` |
+| --- | --- | --- |
+| Purpose | Display in the slider | Save the file |
+| Content | Viewport-sized copy when available | The untouched original |
+| Max dimension | 2048 px | Unchanged |
+| Quality | 85 | Unchanged |
+| Cache | `private, max-age=86400, must-revalidate` | `private, no-store` |
+| Ranges | Supported (needed for video seeking) | Ignored — always the whole file |
+| ETag | Yes, with `304 Not Modified` | Yes for integrity, but never 304 |
+| Disposition | `inline` | `attachment` |
+
+Loading dozens of raw 8–15 MB camera JPEGs into a slider simultaneously will crash a mobile
+browser. The resize cache solves that for display while downloads stay lossless.
+
+### 9.2 The resize pipeline
+
+`getOrCreateViewResizedImage(string $realPath, string $mime): string` returns a path — either a
+cached derivative or the original.
+
+1. Bail out to the original if `ENABLE_VIEW_RESIZE` is off, GD is not loaded, or the source is
+   already smaller than `VIEW_MAX_DIMENSION`.
+2. Read the dimensions with `getimagesize()`.
+3. **Decode budget.** Compute the approximate memory the decode-and-scale would need
+   (roughly `width × height × 12`, plus a 32 MB headroom allowance for the destination and
+   rotation copies) and compare it against `memory_limit` minus current usage. If either the
+   budget or `MAX_DECODE_PIXELS` would be exceeded, return the original rather than attempt a
+   decode that would fatal. The function never calls `ini_set('memory_limit', …)`; it works
+   within whatever the host allows.
+4. **EXIF orientation.** For JPEG, `jpegOrientation()` reads the orientation tag and the image
+   is rotated before scaling, and the reported width/height are swapped when needed. A photo
+   shot in portrait appears upright in the slider without editing the file.
+5. **Animated GIFs** are detected by scanning for multiple image descriptors and are streamed
+   untouched — resizing would freeze the animation on its first frame.
+6. Scale, then write atomically: the output goes to a `.tmp` file with `0600` permissions and
+   is `rename()`d into place, so a concurrent request never reads a half-written cache entry.
+7. On any failure, fall back to returning the original path.
+
+### 9.3 Caching and ETags
+
+`sendFile()` handles every binary response. It derives a strong ETag from a SHA-256 of a seed
+string (path, mtime, size and content parameters) and compares it against a comma-separated
+`If-None-Match` list, answering `304 Not Modified` with no body on a match. Scrolling back and
+forth through a folder of photos is then instant, because the browser re-uses what it already
+has.
+
+`Cache-Control: private` is essential — the response is user-specific and must never land in a
+shared proxy cache.
+
+### 9.4 Byte ranges
+
+Inline responses honour a single-range `Range: bytes=…` header and answer `206 Partial Content`
+with a correct `Content-Range`. Both the `start-end` and suffix (`-N`) forms are supported, and
+an unsatisfiable range gets `416` with `Content-Range: bytes */<size>`.
+
+This exists primarily for video seeking. Downloads deliberately ignore `Range` — a partially
+range-requested attachment is a corrupt file, not a feature.
+
+---
+
+## 10. Video: posters, seeking and the player
+
+### 10.1 Poster frames
+
+A poster is what makes a video look like a photograph in the slider. There are two ways to get
+one, and the application picks automatically.
+
+**Server-side, with ffmpeg.** If `ffmpeg` is on the `PATH` (or `FFMPEG_PATH` points at a
+binary), `getOrCreateVideoPoster()` extracts a frame at 1 second — falling back to 0 seconds
+for clips shorter than a second — scales it to `VIEW_MAX_DIMENSION`, and caches the JPEG. The
+binary probe is itself cached for an hour. `poster` actions are served through the same
+`sendFile()` machinery, so posters get ETags and a long private cache.
+
+**Client-side, without ffmpeg.** When `queuePosters()` reaches a video whose poster is marked
+`client`, it loads the video into an off-screen element, seeks to one second, draws the frame
+to a `<canvas>` scaled to at most 1280 px, and converts it to a JPEG blob via `toBlob()`. That
+object URL becomes the slide's image source. The URLs are tracked and revoked on `pagehide`
+so a long browsing session does not leak memory.
+
+**Capture is serialised, not fanned out.** One job runs at a time, and only for the current
+slide and its immediate neighbours. An earlier revision queued up to 40 simultaneous video
+decodes, which is enough to kill a phone; the queue exists to prevent exactly that.
+
+**Graceful degradation.** With ffmpeg installed, a server poster can still fail on an unusual
+codec. The client checks the poster response with a lightweight `HEAD` and, if the
+`Content-Type` is not JPEG, falls back to capturing in the browser. The slider therefore shows
+a real frame on nearly every file, whatever the codec.
+
+### 10.2 Why the player does not use `?action=download`
+
+The player streams from `?action=stream`, which supports ranges — that is what lets a user
+scrub to the middle of a long recording without re-fetching the beginning. Container MIME is
+preserved honestly (`video/quicktime` stays `video/quicktime`), so a browser that cannot decode
+a particular `.mov` will report it rather than receive a mislabelled file.
+
+### 10.3 The player UI
+
+`<quicktime-modal>` is a custom element wrapping a native `<video>`.
+
+**State.** The component tracks `isPlaying`, `currentTime`, `duration`, `buffered`, `volume`,
+`isMuted`, `isFullscreen`, `isPiPActive` and `isControlsVisible`, updated from the element's own
+`play`, `pause`, `timeupdate`, `progress`, `loadedmetadata`, `durationchange`, `ended`,
+`volumechange` and `fullscreenchange` events.
+
+**Controls.** A single flex row: play/pause, elapsed time, scrubber, remaining time (shown
+negative), then a right-aligned group of mute with a slide-out volume slider, Picture-in-Picture,
+download and fullscreen.
+
+**The scrubber** draws three layers — a background track for total duration, a buffered bar
+from `video.buffered`, and a progress bar for elapsed time — with a thumb that scales on hover.
+It supports pointer and touch dragging, seeks during the drag, and guards against seeking before
+metadata has loaded or to a non-finite time.
+
+**Auto-hide.** The bar fades out after 2.5 s of inactivity during playback and returns on any
+pointer movement. While paused it stays visible regardless of the cursor, so the controls you
+need are always there when you stop. It also stays visible while anything inside it has
+keyboard focus — otherwise a keyboard user would be tabbing into an invisible control.
+
+**Accessibility.** Tab focus is trapped inside the modal and cycles at both ends, the rest of
+the page is marked `inert` while it is open, `Escape` closes it, and focus returns to whatever
+opened it. Closing removes the `src` and calls `load()` so the stream stops and the decoder is
+released.
+
+**Mobile.** Below 520 px the bar tightens its padding and gaps; on a touch-only device the
+volume slider is hidden entirely, since there is no hover to reveal it.
+
+---
+
+## 11. The flex-slider integration
+
+### 11.1 What `<flex-slider>` is — and what it is not
+
+The slider is [`squidjam/FlexSlider`](https://github.com/squidjam/FlexSlider), a dependency-free
+**web component**. It is *not* WooCommerce's legacy jQuery `.flexslider()` plugin, despite the
+shared name. They are unrelated codebases with unrelated APIs.
+
+The differences that matter:
+
+| Legacy jQuery FlexSlider | This component |
+| --- | --- |
+| `$('.flexslider').flexslider({…})` | `<flex-slider …>` attributes |
+| `<ul class="slides"><li>…</li></ul>` | plain `<img>` tags as direct children |
+| Requires jQuery | No dependencies at all |
+| `start` / `before` / `after` callbacks | `slide-start` / `slide-end` events |
+| `slideshowSpeed: 7000` | `interval="7000"` |
+| `directionNav: true` | `nav` |
+| `controlNav: "thumbnails"` | `pager thumbs` |
+
+The application loads the module, wraps `<img>` elements directly, and never loads jQuery.
+
+### 11.2 How the component works internally
+
+Knowing this is what explains the integration code:
+
+- The element reads every `<img>` descendant's `src` and `alt`, and builds a shadow-DOM track
+  of **passive copies** beside the slotted originals.
+- The originals stay in the light DOM as the source of truth but are marked `inert` and
+  `aria-hidden` and removed from the tab order, so they are neither announced twice nor
+  clickable.
+- All markup and CSS live in the shadow root; theming crosses the boundary only through CSS
+  custom properties and `::part()`.
+- The track is measured in pixels rather than assumed from image widths, so arbitrary image
+  sizes work.
+- Adding or removing an image rebuilds automatically; changing a `src` in place requires
+  `refresh()`.
+- `refresh()` tears down and rebuilds the track, preserving `currentIndex` when it can.
+
+**Three consequences the integration had to handle:**
+
+1. Changing an `<img src>` is not enough — the shadow copies must be rebuilt, which is why
+   poster capture calls `slider.refresh()` and then restores the position with
+   `slider.goTo(index, { instant: true })`.
+2. The slider's own keyboard handling runs on a focusable frame inside the shadow root, so the
+   controller only handles arrow keys when focus is *outside* the component.
+3. A click that lands on an arrow or pager button must not be interpreted as "open the video".
+
+### 11.3 The controller
+
+The controller attaches to `slide-end` (which crosses the shadow boundary and carries
+`{ index, slide, count }`), and drives the topbar:
+
+1. Filename, with the full name in the `title` attribute.
+2. Counter — `3 / 24`.
+3. Resolution — `4032 × 3024`, EXIF-corrected.
+4. File size, formatted by `formatBytes()`.
+5. Modified date.
+6. The Download button's `href`, so it always points at the visible photo.
+7. `history.replaceState` with `#slide=<index>`, so a refresh restores the same photo. This
+   matters on mobile, where a backgrounded tab may be discarded and reloaded.
+
+If ffmpeg is absent and any slide is a video, the controller runs the poster queue. A
+`MutationObserver` on the filename element catches folder changes that arrive without a
+`slide-end` event.
+
+### 11.4 The fallback
+
+`useFallback()` runs immediately on load, before the component is defined, and again if the
+component never upgrades. It provides the same experience with plain CSS and the trimmed-down
+controller:
+
+- `scroll-snap-type: x mandatory` with `scroll-snap-align: center` per image.
+- Prev/next arrow buttons driven by `scrollTo({ left: index * clientWidth })`.
+- Touch swipe and keyboard navigation, both native.
+
+The point is that a blocked CDN, an offline host, or a browser without custom-element support
+degrades to a working slider rather than a broken stage. Light-DOM images get
+`min-width: 100%` and `object-fit: contain`, so a 21:9 panorama and a 9:16 portrait both sit
+inside the viewport without clipping.
+
+---
+
+## 12. Rendering and viewport rules
+
+### 12.1 The height chain
+
+```css
+:root {
+  --topbar-h: 56px;
+  --folderbar-h: 52px;   /* collapses to 0px when the folder has no subfolders */
+}
+
+html, body {
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;      /* no page scrollbars, ever */
+  background: #0b0d10;
+}
+
+.viewer-stage {
+  height: calc(100dvh - var(--topbar-h) - var(--folderbar-h));
+}
+
+flex-slider img {
+  max-height: calc(100dvh - var(--topbar-h) - var(--folderbar-h));
+  object-fit: contain;   /* the whole image always fits; nothing is cropped */
+}
+```
+
+`100dvh` rather than `100vh` is deliberate: on mobile browsers `vh` resolves against the
+largest possible viewport, so a `100vh` layout is taller than the screen whenever the URL bar
+is showing, and the bottom of the photo is cut off. `100dvh` tracks the *dynamic* viewport and
+stays correct as the bar appears and disappears.
+
+`object-fit: contain` is what guarantees a 21:9 panorama and a 9:16 portrait both fit without
+cropping or scrolling. The stage centres what is left over.
+
+### 12.2 Breakpoints
+
+| Condition | Effect |
+| --- | --- |
+| `max-height: 500px` and `orientation: landscape` | `--topbar-h: 44px`, `--folderbar-h: 40px`, metadata moves to a single centred row — maximum vertical space for the photograph |
+| `max-width: 899px` | Modified date leaves the metadata line |
+| `max-width: 639px` | Intermediate breadcrumbs collapse into `…`; Root and the current folder stay clickable; the avatar is hidden |
+| `max-width: 479px` | Available breadcrumbs shrink; the metadata details move into the `ⓘ` popover; Download becomes icon-only; the counter stays prominent |
+| `max-width: 520px` | Player control bar tightens; volume slider hidden on touch-only devices |
+
+The topbar and folder ribbon also honour `env(safe-area-inset-*)`, so a notched phone in
+landscape does not hide controls under the corner radius.
+
+### 12.3 Theme tokens
+
+```css
+--surface:  #0b0d10;                    /* page background */
+--elevated: #13171d;                    /* topbar, ribbon, drawer, cards */
+--hairline: rgba(255, 255, 255, 0.08);  /* borders */
+--accent:   #38bdf8;                    /* focus rings, active states, Download */
+--text:     #f1f5f9;
+--muted:    #94a3b8;
+```
+
+Flat and dark on purpose: no heavy shadows, no white panels, nothing that competes with the
+photograph for attention.
+
+---
+
+## 13. Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `ArrowRight` | Next photo |
+| `ArrowLeft` | Previous photo |
+| `Backspace` | Parent folder |
+| `Alt + ArrowUp` | Parent folder |
+| `D` | Download the current photo |
+| `G` | Toggle the thumbnail drawer |
+| `Escape` | Close the drawer or the info popover; close the video player |
+
+Shortcuts are suppressed while a text field has focus and while the player is open. Arrow keys
+are suppressed while the slider itself has focus, because the component handles them.
+
+---
+
+## 14. Caching and the temp directory
+
+Two caches live under `sys_get_temp_dir()`, in a subdirectory created `0700`:
+
+| Cache | Key | Contents |
+| --- | --- | --- |
+| View images | Hash of path, mtime, size, max dimension and format | Resized JPEG or WebP |
+| Video posters | Hash of path, mtime and size | JPEG poster frame |
+| ffmpeg probe | Hash of the candidate binary path | `1` or `0`, valid for one hour |
+
+**Security posture of the cache directory.** It refuses to use a path that already exists as a
+symlink, requires the directory to be owner-only (`0700`), checks ownership when `posix` is
+available, and writes every file through a `0600` temporary file that is renamed into place.
+This matters because the cache holds derivatives of private photographs, and a world-readable
+temp directory on a shared host would leak them.
+
+**Invalidation.** Both caches are keyed on mtime and size, so replacing a photo with an edited
+version produces a new key automatically. Nothing needs to be cleared by hand. To reclaim
+space, delete the directory — it is rebuilt on demand.
+
+```bash
+# Inspect it
+ls -la /tmp/photovault-*            # name depends on the host's temp dir
+
+# Clear it
+rm -rf /tmp/photovault-*
+```
+
+**Deployment note.** On hosts where each PHP-FPM pool has its own `sys_get_temp_dir()` — or
+where the temp directory is cleared between requests — the cache simply misses more often. It
+never causes an error; the original is streamed instead.
+
+---
+
+## 15. Tests
+
+The suite exercises the **real application file**, not a reimplementation of it. It builds a
+fake web context, runs a route, captures the output, and asserts against the specification.
+
+### 15.1 Running the suite
+
+```bash
+php tests/app.runner.php
+```
+
+Optional environment:
+
+| Variable | Purpose |
+| --- | --- |
+| `VIEWER_APP` | Path to the file under test. Defaults to `index.php` beside the tests |
+| `VIEWER_TEST_ROOT` | Fixture tree root, containing `viewer/` and `files/` |
+| `VIEWER_EXPECT_IMG_EXT` | Override the expected image extension list |
+| `VIEWER_EXPECT_VID_EXT` | Override the expected video extension list |
+
+The suite is plain PHP with no test framework, in keeping with the project's zero-dependency
+rule. It prints a per-group `ok` / `FAIL` line, then a summary:
+
+```text
+Summary
+-------
+272 passed, 0 failed, 0 skipped (272 assertions)
+```
+
+Exit status is `0` on success and `1` when anything failed, so it drops straight into CI.
+
+### 15.2 How the harness works
+
+`run_app()` in `tests/Support/bootstrap.php`:
+
+1. Copies the file under test into `<VIEWER_TEST_ROOT>/viewer/index.php`, because the
+   application derives `PHOTOS_BASE_DIR` from `__DIR__ . '/../files'`. The fixture tree still
+   holds every reference path in the spec.
+2. Builds `$_SERVER` from a base web context (`REQUEST_METHOD`, `REMOTE_ADDR`, `HTTPS`,
+   `SCRIPT_NAME`, `DOCUMENT_ROOT`, …) merged with per-test overrides.
+3. Maps a route name onto `PATH_INFO` and `$_GET['action']`, so `action`-less queries exercise
+   the default route.
+4. Starts a session with a deterministic ID for authenticated tests, and leaves it unset for
+   anonymous ones.
+5. Includes the module and captures whatever it emits.
+
+The bundled fixtures are deliberately adversarial: a symlink escaping the jail, a symlink that
+stays inside it, a symlink to a dotfile, an image with the wrong extension, a folder of
+`photo1`, `photo2`, `photo10` to pin natural sorting, a folder of subfolders with no images, and
+a folder that is completely empty.
+
+### 15.3 What the suite covers
+
+| Group | Representative assertions |
+| --- | --- |
+| Module shape | Single file; no `include`/`require` of app code; no Composer; no jQuery; no `<ul class="slides">` |
+| Security headers | `DENY`, `nosniff`, `no-referrer`, `Permissions-Policy`, and every CSP directive including `frame-ancestors 'none'` |
+| Session | `HttpOnly`; `SameSite=Lax`; `use_strict_mode`; `use_only_cookies`; idle **and** absolute timeout; `__Host-` prefix dropped on HTTP |
+| OAuth | `response_type=code`; `prompt=select_account`; a 64-hex `state`; PKCE S256; `code_verifier` sent; token validated via Google; `aud`, `iss`, `exp`, `email_verified`; `sub` lock; 403 on rejection |
+| Router | Default is `browse`; every binary route calls `requireAuth(true)`; logout is POST + CSRF + 405; `Allow: GET, HEAD` |
+| Path resolution | Null bytes; backslash normalisation; `.` and `..`; dot-prefixed segments; empty base; `str_starts_with` jail test; canonical re-scan; `is_dir`/`is_file` |
+| Traversal (live) | Eight attacks — `../`, `../../etc/passwd`, `alpha/../../index.php`, `.env`, `.git/config`, `.\. hidden`, null byte — every one expects 404 |
+| Symlinks (live) | Escaping link 404; inside-jail link 200; link to a dotfile 404 |
+| Streaming | Verified MIME; inline + nosniff; ETag issued; `304` on match; comma-separated `If-None-Match`; `206` with exact bytes; `416` unsatisfiable; `415` for a renamed file |
+| Download | `attachment`; `Content-Length` equals the original; body byte-identical; `Range` ignored; `no-store` |
+| Resize cache | GD-gated; `sys_get_temp_dir()`; `0700` and symlink-refusing; keyed on mtime; EXIF applied; never raises `memory_limit` |
+| Browse | Natural order (`photo2` before `photo10`); per-slide `data-dimensions` / `data-filesize` / `data-modified`; one `.counter`; video beside image; chips with counts; parent link; disabled parent at root |
+| Empty states | "No photos or folders here"; folder cards when subfolders exist; `no-folders` class collapses the ribbon |
+| Slider | `<img>` directly inside `<flex-slider>`; `goTo`/`refresh` used; `slide-end` listened for; `scroll-snap-type` fallback present |
+| Viewport CSS | `object-fit: contain`; the `calc(100dvh - …)` chain; 44/40 px landscape compaction; `--folderbar-h: 0px`; safe-area insets |
+| Shortcuts | `ArrowRight`, `Backspace`, `Alt+ArrowUp`, `d`, `g`, `Escape`; `replaceState` `#slide=`; drawer focus restore |
+| Player | `quicktime-modal` defined; all nine state variables; `backdrop-filter: blur(12px)`; `bottom: 16px`; inactivity auto-hide; controls stay visible while paused; buffered bar; non-finite duration guard; PiP feature detection; Fullscreen API; focus trap; `inert` background; poster queue; blob revocation |
+| Configuration | All 17 constants defined; the config block precedes the first `header()` call; `isConfigured()` present |
+
+### 15.4 JavaScript coverage
+
+The viewer controller is validated separately, under a mock DOM, because the sandbox used to
+build this project has no browser. It covers the topbar sync (filename, counter, download URL,
+metadata), `goTo` clamping at both ends, `history.replaceState`, drawer and popover
+ARIA/`aria-expanded` handling with focus restore, the hand-off to the component with the
+current index preserved, and time formatting for `0`, `65`, `3661`, `-1`, `Infinity` and `NaN`
+seconds.
+
+**What this does not cover, and cannot:** pixels. Layout, gesture feel, and video scrubbing on a
+real device need a real browser. See [Operational checklist](#17-operational-checklist) for the
+manual pass.
+
+### 15.5 What is not automated
+
+| Area | Why | What to do instead |
+| --- | --- | --- |
+| The OAuth round-trip | Needs a real Google client and an HTTPS endpoint | Sign in once against staging per release |
+| `php -l` | The build sandbox has no PHP binary | Run it as a pre-commit hook (below) |
+| Pixel layout | Needs a browser | The manual checklist |
+| Video seeking | Needs a browser and a real file | Scrub to 90 % of a long mp4 |
+
+### 15.6 Wiring the syntax check
+
+Since the whole application is one file, a syntax error takes the entire site down. Make the
+check unmissable:
+
+```bash
+# .git/hooks/pre-commit
+#!/bin/sh
+set -e
+php -l index.php
+php -l tests/app.runner.php
+```
+
+```yaml
+# .github/workflows/ci.yml
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, fileinfo, gd, exif
+      - run: php -l index.php
+      - run: php tests/app.runner.php
+```
+
+---
+
+## 16. Troubleshooting
+
+**Every request shows "HTTPS is required".**
+The application refuses plain HTTP before creating a session. Confirm the web server or FastCGI
+passes `HTTPS=on`. If you terminate TLS at a proxy, map the scheme from a trusted source. For
+local development only, set `ALLOW_INSECURE_LOCALHOST` to `true` and browse from
+`http://127.0.0.1/` — a request from any other address is still refused.
+
+**"Photo folder not found" (500).**
+`realpath(__DIR__ . '/../files')` returned `''`. The `files/` directory must exist as a sibling
+of the directory holding `index.php`. Check with
+`php -r 'var_dump(realpath("/srv/photos/viewer/../files"));'`.
+
+**Sign-in fails with `redirect_uri_mismatch`.**
+The URI in the Google console must match `GOOGLE_REDIRECT_URI` exactly — scheme, host, path
+**and** the `?action=oauth_callback` query. `https://example.com/` and
+`https://example.com/index.php?action=oauth_callback` are different URIs to Google.
+
+**403 Access Denied after signing in successfully.**
+The account's verified email does not match `ALLOWED_EMAIL`, or `ALLOWED_GOOGLE_SUB` is set and
+does not match. Both are compared after trimming, and the email case-insensitively. The exact
+reason is in the PHP error log, never on the page.
+
+**The callback says the sign-in "expired or did not originate from this site".**
+Either more than `OAUTH_TTL_SECONDS` passed between starting and finishing (common if you left
+the account chooser open), or the session cookie was dropped. If it happens consistently,
+verify the cookie is actually being set — `SameSite=Lax` and `Secure` both require a correct
+HTTPS setup, and a `__Host-` prefixed cookie is refused outright without `Secure`.
+
+**Photos are slow to load and the server works hard.**
+`gd` is probably not installed, so every view streams the full-size original. Check with
+`php -m | grep gd`. This is also the case for images whose decode would exceed
+`MAX_DECODE_PIXELS` — extreme panoramas are streamed as-is by design.
+
+**Images are sideways.**
+The `exif` extension is missing, so the orientation tag could not be applied. Install it, or
+rotate the files. Only JPEG carries this tag.
+
+**Video thumbnails are black squares.**
+Most likely the browser could not decode the file, or the poster capture timed out (it gives up
+after 15 s). Install ffmpeg so the server can generate posters instead:
+`FFMPEG_PATH='/usr/bin/ffmpeg'`. Verify with `ffmpeg -version`.
+
+**A `.mov` plays in one browser but not another.**
+Container MIME is reported honestly, and `.mov` is a container that may hold codecs a given
+browser cannot decode. Convert to H.264 MP4 for universal playback:
+`ffmpeg -i clip.mov -c:v libx264 -crf 20 -c:a aac clip.mp4`.
+
+**The slider is inert and shows a single image.**
+The `squidjam.github.io` module did not load — check the CSP and the network tab. The fallback
+should still give you a swipeable, arrow-navigable strip; if it does not, report it, because
+that is a bug in the fallback rather than an expected degradation.
+
+**Layout breaks after an edit.**
+Re-run `php -l`, then clear the browser cache. HTML responses carry `no-store`, but a stale
+service worker or disk cache can still serve old markup.
+
+---
+
+## 17. Operational checklist
+
+### Before first deploy
+
+- [ ] `php -l index.php` passes on the target host
+- [ ] `php -m` shows `curl`, `fileinfo`, `json`, `session`
+- [ ] DocumentRoot is `photos/viewer/`, and `files/` sits outside it
+- [ ] `curl -I https://your-domain/files/family_portrait.jpg` returns 404 or 403 — never the image
+- [ ] The configuration block holds real credentials and a real `ALLOWED_EMAIL`
+- [ ] The redirect URI matches the Google console entry exactly
+- [ ] HTTPS works and the redirect from HTTP is in place
+- [ ] `ALLOW_INSECURE_LOCALHOST` is `false`
+- [ ] `php tests/app.runner.php` exits `0`
+
+### After first sign-in
+
+- [ ] `ALLOWED_GOOGLE_SUB` is set to your `sub`, and a second sign-in still works
+- [ ] Signing in with a different Google account returns 403
+- [ ] `?action=stream&path=../index.php` returns 404
+- [ ] A download's byte count matches `ls -l` on the server
+- [ ] The same download URL after logout returns 401 and is not served from cache
+- [ ] Photos appear in natural order, with correct dimensions and file sizes in the topbar
+
+### Manual device pass (not automatable here)
+
+- [ ] A 9:16 portrait and a 21:9 panorama, on desktop, phone portrait and phone landscape
+- [ ] No page scrollbars, no clipping, `object-fit: contain` holding
+- [ ] Phone landscape shows the compact 44/40 px bars
+- [ ] A folder with no subfolders reclaims the ribbon's height
+- [ ] Below 480 px the metadata collapses into `ⓘ` and the counter stays readable
+- [ ] Breadcrumbs truncate but Root and the current folder stay clickable
+- [ ] The drawer opens, jumps to a thumbnail, and returns focus on close
+- [ ] Video: poster in the slider, overlay plays, scrub to 90 %, PiP, fullscreen, auto-hide
+- [ ] Keyboard: arrows, `Backspace`, `D`, `G`, `Escape`
+
+---
+
+## 18. Repository layout
+
+```text
+squiddy-viewer/
+├── index.php              # the application (single file)
+├── config.example.php     # configuration block with placeholders only
+├── SPEC.md                # the specification this was built against
+├── README.md              # this document
+├── .gitignore             # ignores local config and cache artefacts
+└── tests/
+    ├── app.runner.php     # entry point: php tests/app.runner.php
+    ├── Support/
+    │   ├── bootstrap.php  # fake web context + run_app()
+    │   ├── functions.php  # assertion helpers
+    │   └── …              # one file per assertion group
+    └── fixtures/
+        └── root/
+            ├── viewer/    # index.php is copied here for each run
+            └── files/     # adversarial fixture tree
+```
+
+The application file is `index.php` — a single deployable file. Copy it to your web server's
+DocumentRoot and configure the constants at the top.
+
+### Contributing
+
+1. Edit `index.php`.
+2. `php -l index.php` — a syntax error takes the whole site down.
+3. `php tests/app.runner.php` — the suite is fast and requires no infrastructure.
+4. If you change a documented value, update `EXPECT` in the test runner *and* the relevant
+   table in this README. A drift between the two is the most common source of confusion here.
+5. Keep it one file. Helper functions and view renderers, not classes and not extra includes.
+
+---
+
+## 19. Licence and credits
+
+- **Application code:** written for this project.
+- **Slider:** [`squidjam/FlexSlider`](https://github.com/squidjam/FlexSlider) — a dependency-free
+  rewrite of FlexSlider 2 as a web component, GPL-2.0-or-later. Loaded from
+  `https://squidjam.github.io/FlexSlider/flex-slider.js`.
+- **FlexSlider 2,** originally by WooThemes (Tyler Smith), GPL-2.0-or-later — the lineage the
+  web component descends from.
+- **Icons:** inline SVG drawn for this project; no icon font, no external sprite.
+- **Typefaces:** system stack only (`system-ui`, `-apple-system`, `Segoe UI`, `Roboto`,
+  `SF Pro Text` for the player readouts). Nothing is downloaded, nothing is licensed.
+- **Fonts and assets:** none are bundled, so there is nothing to attribute beyond the above.
+
+If you deploy this publicly, keep the FlexSlider attribution — the component is GPL-2.0-or-later,
+and that licence travels with the code.
