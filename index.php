@@ -4,7 +4,7 @@ declare(strict_types=1);
 // ============================================================================
 // 0. VERSION
 // ============================================================================
-define('VIEWER_VERSION', '0.3.1');
+define('VIEWER_VERSION', '0.4.0');
 
 // ============================================================================
 // 1. CONFIGURATION (EDIT THESE VALUES BEFORE DEPLOYMENT)
@@ -1272,6 +1272,7 @@ function renderExplorerView(string $relDir, array $contents): void
 </nav>
 
 <main class="viewer-stage">
+  <div class="stage-loader" id="stageLoader" aria-hidden="true"></div>
 <?php if ($total > 0): ?>
   <flex-slider id="photoSlider" tabindex="0" aria-label="Folder Image Viewer" label="Folder Image Viewer" height="100%" nav theme="dark" loop="off" duration="320" keyboard="off">
 <?php foreach ($images as $i => $img):
@@ -1417,6 +1418,7 @@ function renderExplorerView(string $relDir, array $contents): void
     name: $('#fName'), counter: $('#fCounter'), details: $('#fDetails'), date: $('#fDate'),
     download: $('#dlBtn'), gridBtn: $('#gridBtn'), drawer: $('#drawer'), infoBtn: $('#infoBtn'), infoPop: $('#infoPop'),
     pDims: $('#pDims'), pSize: $('#pSize'), pDate: $('#pDate'), playBadge: $('#playBadge'),
+    stageLoader: $('#stageLoader'),
   };
   const thumbs = Array.from(ui.drawer.querySelectorAll('.thumb'));
   const clamp = (n) => Math.min(Math.max(n, 0), items.length - 1);
@@ -1611,6 +1613,20 @@ function renderExplorerView(string $relDir, array $contents): void
     if (img.getAttribute('src')) new Image().src = img.getAttribute('src'); // Neighbours are in cache before you swipe.
   }
 
+  /* -------------------------------------------------- loading spinner */
+  let loadTimer = null;
+  function showLoader() {
+    if (loadTimer) return;
+    loadTimer = setTimeout(() => {
+      loadTimer = null;
+      ui.stageLoader.classList.add('visible');
+    }, 300);
+  }
+  function hideLoader() {
+    if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+    ui.stageLoader.classList.remove('visible');
+  }
+
   function setActive(i, force = false) {
     i = clamp(i);
     if (i === index && !force) return;
@@ -1634,6 +1650,19 @@ function renderExplorerView(string $relDir, array $contents): void
     history.replaceState(null, '', '#slide=' + i);
     warm(i + 1);
     warm(i - 1);
+    // Show loading spinner if the image isn't already complete
+    const img = items[i];
+    if (img && d.kind === 'image') {
+      if (img.complete) hideLoader();
+      else {
+        showLoader();
+        const onDone = () => { hideLoader(); img.removeEventListener('load', onDone); img.removeEventListener('error', onDone); };
+        img.addEventListener('load', onDone);
+        img.addEventListener('error', onDone);
+      }
+    } else {
+      hideLoader();
+    }
   }
 
   function goTo(i, instant = false) {

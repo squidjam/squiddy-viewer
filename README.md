@@ -38,7 +38,7 @@ restricted to one account, and a QuickTime-style overlay player for video.
 
 ## 1. What it does
 
-**Version:** 0.3.1
+**Version:** 0.4.0
 
 | Capability | Detail |
 | --- | --- |
@@ -318,7 +318,7 @@ block needs editing.
 
 | Constant | Default | Meaning |
 | --- | --- | --- |
-| `VIEWER_VERSION` | `'0.3.1'` | Application version for deployment tracking. Displayed in the README and used for release tagging. |
+| `VIEWER_VERSION` | `'0.4.0'` | Application version for deployment tracking. Displayed in the README and used for release tagging. |
 
 ### 5.2 Sign-in
 
