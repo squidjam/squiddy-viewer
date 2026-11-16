@@ -24,17 +24,21 @@ restricted to one account, and a QuickTime-style overlay player for video.
 10. [Video: posters, seeking and the player](#10-video-posters-seeking-and-the-player)
 11. [The flex-slider integration](#11-the-flex-slider-integration)
 12. [Rendering and viewport rules](#12-rendering-and-viewport-rules)
-13. [Keyboard shortcuts](#13-keyboard-shortcuts)
-14. [Caching and the temp directory](#14-caching-and-the-temp-directory)
-15. [Tests](#15-tests)
-16. [Troubleshooting](#16-troubleshooting)
-17. [Operational checklist](#17-operational-checklist)
-18. [Repository layout](#18-repository-layout)
-19. [Licence and credits](#19-licence-and-credits)
+13. [View controls](#13-view-controls)
+14. [Keyboard shortcuts](#14-keyboard-shortcuts)
+15. [Caching and the temp directory](#15-caching-and-the-temp-directory)
+16. [Tests](#16-tests)
+17. [Deploying to shared hosting](#17-deploying-to-shared-hosting)
+18. [Troubleshooting](#18-troubleshooting)
+19. [Operational checklist](#19-operational-checklist)
+20. [Repository layout](#20-repository-layout)
+21. [Licence and credits](#21-licence-and-credits)
 
 ---
 
 ## 1. What it does
+
+**Version:** 0.2.1
 
 | Capability | Detail |
 | --- | --- |
@@ -45,6 +49,10 @@ restricted to one account, and a QuickTime-style overlay player for video.
 | Preview fast | A viewport-sized cache (max 2048 px, quality 85) is generated on demand when GD is present |
 | Authenticate | Google OAuth 2.0 authorization code flow with PKCE, restricted to one email address |
 | Stay private | Every byte, including image downloads, is routed through the PHP file and checked against the session |
+| Slideshow | Auto-advance through photos with configurable speed (1–30 seconds per slide) |
+| Fit modes | Switch between Contain (full image visible), Cover (fill viewport, may crop) and Fill (stretch to fill) |
+| Rotate | Rotate the current image 90° clockwise, with an optional lock to preserve orientation across slides |
+| Thumbnail drawer | Search, filter by type (images/videos), sort by name/date/size, and adjust thumbnail size |
 
 The whole application is `index.php`. Nothing else needs to be deployed.
 
@@ -96,6 +104,18 @@ A slide-over panel of square thumbnails for the current folder, opened with `G` 
 button. The active thumbnail is outlined in the accent colour. Clicking a thumbnail jumps the
 slider to it; closing the drawer returns focus to the grid button. Video thumbnails carry a
 small play glyph.
+
+**Toolbar controls.** The drawer toolbar provides powerful browsing aids:
+
+- **Search** — type to filter thumbnails by filename in real time. A "No matching files" message
+  appears when nothing matches.
+- **Sort** — sort thumbnails by Name (natural sort), Date (modified, newest first), Size
+  (largest first) or Type (images before videos).
+- **Type filter** — show All files, only Images, or only Videos. The active filter is
+  highlighted.
+- **Thumbnail size** — three sizes: Small (4-column grid), Medium (3-column grid, default)
+  and Large (2-column grid). The active size is highlighted.
+- **Count badge** — shows the number of visible thumbnails after filtering.
 
 ### 2.5 Empty states
 
@@ -294,7 +314,13 @@ Then open `https://your-domain/` and sign in.
 Every tunable sits in the `CONFIGURATION` block at the top of `index.php`. Nothing below the
 block needs editing.
 
-### 5.1 Sign-in
+### 5.1 Version
+
+| Constant | Default | Meaning |
+| --- | --- | --- |
+| `VIEWER_VERSION` | `'0.2.1'` | Application version for deployment tracking. Displayed in the README and used for release tagging. |
+
+### 5.2 Sign-in
 
 | Constant | Default | Meaning |
 | --- | --- | --- |
@@ -308,7 +334,7 @@ block needs editing.
 `your-domain.com`, or an `ALLOWED_EMAIL` beginning `your.personal` as unconfigured. While
 unconfigured the login card shows a "Setup required" note and `?action=login` returns 500.
 
-### 5.2 Paths and limits
+### 5.3 Paths and limits
 
 | Constant | Default | Meaning |
 | --- | --- | --- |
@@ -321,7 +347,7 @@ unconfigured the login card shows a "Setup required" note and `?action=login` re
 | `ALLOWED_VIDEO_EXTENSIONS` | `['mp4','m4v','mov','webm']` | Video extensions opened in the overlay player |
 | `FFMPEG_PATH` | `''` | Absolute path to ffmpeg, or `''` to try `ffmpeg` on `PATH` |
 
-### 5.3 Session and transport
+### 5.4 Session and transport
 
 | Constant | Default | Meaning |
 | --- | --- | --- |
@@ -887,24 +913,92 @@ photograph for attention.
 
 ---
 
-## 13. Keyboard shortcuts
+## 13. View controls
+
+A compact control bar sits below the slider stage, providing quick access to viewing options.
+It appears only when the current folder contains photos or videos.
+
+### 13.1 Fit modes
+
+Control how images fill the viewport. Three buttons let you switch instantly:
+
+| Mode | Key | Behaviour |
+| --- | --- | --- |
+| **Contain** (default) | `C` | The entire image is visible, letterboxed if the aspect ratio differs from the viewport. No cropping. |
+| **Cover** | `V` | The viewport is completely filled. The image may be cropped at the edges if the aspect ratio differs. |
+| **Fill** | `F` | The image is stretched to fill the viewport, distorting the aspect ratio to match. |
+
+The active mode is highlighted in the accent colour. The setting persists for the current
+folder view and resets when you navigate to another folder.
+
+### 13.2 Slideshow
+
+Auto-advance through the photos in the current folder.
+
+- **Toggle** — click the slideshow button or press `S` to start/stop.
+- **Speed** — a number input lets you set the interval from 1 to 30 seconds per slide
+  (default 3 seconds, step 0.5). Changing the speed while running updates the timer
+  immediately.
+- **Visual indicator** — the slideshow button turns the accent colour and the group gets a
+  `slideshow-active` class when running.
+- **Navigation during slideshow** — pressing arrow keys or clicking a thumbnail jumps to that
+  slide; the slideshow continues from the new position.
+
+### 13.3 Rotation
+
+Rotate the current image 90° clockwise.
+
+- **Rotate** — click the rotate button or press `R`. Each click adds 90°, wrapping at 360°.
+- **Reset on slide change** — rotation resets to 0° when you move to the next or previous
+  slide, so each image starts upright.
+- **Lock orientation** — click the lock button or press `L` to freeze the current rotation.
+  While locked, pressing `R` has no effect and the rotation persists when you move to the next
+  slide. Unlocking resets the rotation to 0°.
+
+The lock button is highlighted when active. This is useful when you want to browse a folder of
+photos that are all rotated the same way (e.g., all shot in landscape but stored as portrait).
+
+### 13.4 Video activation
+
+In addition to clicking a video thumbnail or the play badge:
+
+| Key | Action |
+| --- | --- |
+| `Enter` | Open the video player when a video is active |
+| `Space` | Open the video player when a video is active |
+
+These keys only open the player when the active slide is a video and focus is on the page body
+or slider, not when typing in a text field.
+
+---
+
+## 14. Keyboard shortcuts
 
 | Key | Action |
 | --- | --- |
 | `ArrowRight` | Next photo |
 | `ArrowLeft` | Previous photo |
+| `Home` | Jump to first photo |
+| `End` | Jump to last photo |
 | `Backspace` | Parent folder |
 | `Alt + ArrowUp` | Parent folder |
 | `D` | Download the current photo |
 | `G` | Toggle the thumbnail drawer |
-| `Escape` | Close the drawer or the info popover; close the video player |
+| `S` | Toggle slideshow |
+| `C` | Fit mode: Contain (default) |
+| `V` | Fit mode: Cover |
+| `F` | Fit mode: Fill |
+| `R` | Rotate current image 90° clockwise |
+| `L` | Toggle rotation lock |
+| `Enter` / `Space` | Open video player (when active slide is a video) |
+| `Escape` | Close the drawer, info popover, or video player |
 
-Shortcuts are suppressed while a text field has focus and while the player is open. Arrow keys
-are suppressed while the slider itself has focus, because the component handles them.
+Shortcuts are suppressed while a text field has focus and while the video player is open. Arrow
+keys are suppressed while the slider itself has focus, because the component handles them.
 
 ---
 
-## 14. Caching and the temp directory
+## 15. Caching and the temp directory
 
 Two caches live under `sys_get_temp_dir()`, in a subdirectory created `0700`:
 
@@ -938,12 +1032,12 @@ never causes an error; the original is streamed instead.
 
 ---
 
-## 15. Tests
+## 16. Tests
 
 The suite exercises the **real application file**, not a reimplementation of it. It builds a
 fake web context, runs a route, captures the output, and asserts against the specification.
 
-### 15.1 Running the suite
+### 16.1 Running the suite
 
 ```bash
 php tests/app.runner.php
@@ -969,7 +1063,7 @@ Summary
 
 Exit status is `0` on success and `1` when anything failed, so it drops straight into CI.
 
-### 15.2 How the harness works
+### 16.2 How the harness works
 
 `run_app()` in `tests/Support/bootstrap.php`:
 
@@ -989,7 +1083,7 @@ stays inside it, a symlink to a dotfile, an image with the wrong extension, a fo
 `photo1`, `photo2`, `photo10` to pin natural sorting, a folder of subfolders with no images, and
 a folder that is completely empty.
 
-### 15.3 What the suite covers
+### 16.3 What the suite covers
 
 | Group | Representative assertions |
 | --- | --- |
@@ -1012,7 +1106,7 @@ a folder that is completely empty.
 | Player | `quicktime-modal` defined; all nine state variables; `backdrop-filter: blur(12px)`; `bottom: 16px`; inactivity auto-hide; controls stay visible while paused; buffered bar; non-finite duration guard; PiP feature detection; Fullscreen API; focus trap; `inert` background; poster queue; blob revocation |
 | Configuration | All 17 constants defined; the config block precedes the first `header()` call; `isConfigured()` present |
 
-### 15.4 JavaScript coverage
+### 16.4 JavaScript coverage
 
 The viewer controller is validated separately, under a mock DOM, because the sandbox used to
 build this project has no browser. It covers the topbar sync (filename, counter, download URL,
@@ -1022,10 +1116,10 @@ current index preserved, and time formatting for `0`, `65`, `3661`, `-1`, `Infin
 seconds.
 
 **What this does not cover, and cannot:** pixels. Layout, gesture feel, and video scrubbing on a
-real device need a real browser. See [Operational checklist](#17-operational-checklist) for the
+real device need a real browser. See [Operational checklist](#19-operational-checklist) for the
 manual pass.
 
-### 15.5 What is not automated
+### 16.5 What is not automated
 
 | Area | Why | What to do instead |
 | --- | --- | --- |
@@ -1034,7 +1128,7 @@ manual pass.
 | Pixel layout | Needs a browser | The manual checklist |
 | Video seeking | Needs a browser and a real file | Scrub to 90 % of a long mp4 |
 
-### 15.6 Wiring the syntax check
+### 16.6 Wiring the syntax check
 
 Since the whole application is one file, a syntax error takes the entire site down. Make the
 check unmissable:
@@ -1066,7 +1160,302 @@ jobs:
 
 ---
 
-## 16. Troubleshooting
+## 17. Deploying to shared hosting
+
+This section covers deploying squiddy-viewer to a typical shared hosting environment (e.g.,
+cPanel, Plesk, or similar control panel–based hosts). The steps assume you have SSH/console
+access and can edit PHP files; adjust for your host's interface.
+
+### 17.1 Prerequisites
+
+Before you begin, confirm your host supports:
+
+- **PHP 8.1 or newer** — check with `php -v` or your hosting control panel.
+- **Required extensions:** `curl`, `fileinfo`, `json`, `session` — check with `php -m`.
+- **Optional but recommended:** `gd` (for viewport resizing), `exif` (for JPEG auto-rotation).
+- **HTTPS** — most shared hosts offer free Let's Encrypt SSL certificates through the control
+  panel. Enable it for your domain before proceeding.
+- **PHP-FPM or mod_php** — both work; PHP-FPM is preferred for performance.
+
+If your host runs PHP 7.x or older, the application will not work. Contact your host about
+upgrading or choose a different host.
+
+### 17.2 Directory structure on shared hosting
+
+Shared hosting typically places your website files under `public_html/` or `www/`. The key
+requirement is that the photo archive (`files/`) sits **outside** the web root, while `index.php`
+lives **inside** it.
+
+```text
+/home/yourusername/
+├── photos/                    <-- outside the web root; NOT directly accessible via URL
+│   └── files/                 <-- your photo archive
+│       ├── 2025-Trips/
+│       │   ├── Barcelona/
+│       │   │   ├── IMG_001.jpg
+│       │   │   └── IMG_002.webp
+│       │   └── cover.png
+│       └── family_portrait.jpg
+└── public_html/               <-- web root (DocumentRoot)
+    └── viewer/                <-- application directory
+        └── index.php          <-- the only file you deploy
+```
+
+**Step-by-step:**
+
+```bash
+# 1. Create the archive directory OUTSIDE the web root
+mkdir -p ~/photos/files
+
+# 2. Create the application directory INSIDE the web root
+mkdir -p ~/public_html/viewer
+
+# 3. Copy index.php to the application directory
+cp index.php ~/public_html/viewer/index.php
+
+# 4. Copy your photos to the archive
+cp -r ~/Pictures/2025-Trips ~/photos/files/
+cp ~/Pictures/family_portrait.jpg ~/photos/files/
+```
+
+### 17.3 Configuring index.php
+
+Edit the CONFIGURATION block at the top of `~/public_html/viewer/index.php`:
+
+```php
+// Google OAuth credentials (from Google Cloud console)
+define('GOOGLE_CLIENT_ID',     'YOUR_CLIENT_ID.apps.googleusercontent.com');
+define('GOOGLE_CLIENT_SECRET', 'YOUR_CLIENT_SECRET');
+define('GOOGLE_REDIRECT_URI',  'https://your-domain.com/viewer/index.php?action=oauth_callback');
+
+// The only email allowed to sign in
+define('ALLOWED_EMAIL',        'your.personal.email@gmail.com');
+
+// Archive location — adjust if your layout differs
+define('PHOTOS_BASE_DIR',      realpath(__DIR__ . '/../../../photos/files') ?: '');
+
+// Session settings (usually fine as defaults)
+define('SESSION_NAME',          '__Host-PhotoVaultSess');
+define('SESSION_TTL_SECONDS',   86400);
+define('OAUTH_TTL_SECONDS',     600);
+define('ALLOW_INSECURE_LOCALHOST', false);
+
+// Media handling
+define('ENABLE_VIEW_RESIZE',   true);
+define('VIEW_MAX_DIMENSION',   2048);
+define('THUMB_MAX_DIMENSION',  480);
+define('MAX_DECODE_PIXELS',    40000000);
+define('FFMPEG_PATH',          '');
+define('ALLOWED_EXTENSIONS',       ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif']);
+define('ALLOWED_VIDEO_EXTENSIONS', ['mp4', 'm4v', 'mov', 'webm']);
+```
+
+**Important notes for shared hosting:**
+
+- **`PHOTOS_BASE_DIR`** — The `__DIR__` path depends on your directory structure. In the example
+  above, `index.php` is at `~/public_html/viewer/index.php` and `files/` is at
+  `~/photos/files/`, so the relative path is `__DIR__ . '/../../../photos/files'`. Adjust the
+  number of `../` to match your layout. Test with:
+  ```bash
+  php -r 'var_dump(realpath("/home/yourusername/public_html/viewer/../../../photos/files"));'
+  ```
+  It should print the absolute path to `files/`, not `false`.
+
+- **`GOOGLE_REDIRECT_URI`** — Must include `/viewer/` in the path if that's where `index.php`
+  lives. It must match exactly what you enter in the Google Cloud console.
+
+- **`FFMPEG_PATH`** — Most shared hosts don't have ffmpeg. Leave it empty; the application will
+  capture video posters in the browser instead. If your host does have ffmpeg, find it with
+  `which ffmpeg` and set the full path.
+
+### 17.4 Setting up Google OAuth
+
+Follow the steps in [Section 8](#8-google-oauth-setup) above. The critical detail for shared
+hosting is the **Authorized redirect URI** in the Google Cloud console:
+
+```
+https://your-domain.com/viewer/index.php?action=oauth_callback
+```
+
+Make sure the `/viewer/` path segment is included. A mismatch here is the most common cause of
+login failures.
+
+### 17.5 Enabling HTTPS
+
+Most shared hosts offer Let's Encrypt SSL through the control panel:
+
+**cPanel:**
+1. Log in to cPanel.
+2. Navigate to **SSL/TLS** → **Manage SSL sites**.
+3. Select your domain and click **Install** for Let's Encrypt.
+4. Enable **Force HTTPS Redirect** if available.
+
+**Plesk:**
+1. Go to **Domains** → your-domain.com → **SSL/TLS Certificates**.
+2. Click **Let's Encrypt** → **Order and Install**.
+3. Enable **Redirect to HTTPS**.
+
+After enabling HTTPS, verify with:
+```bash
+curl -I https://your-domain.com/viewer/
+```
+
+You should see `HTTP/2 200` (or similar) and security headers.
+
+### 17.6 Securing the photo archive
+
+The `files/` directory is outside the web root, so it's not directly accessible via URL. Verify:
+
+```bash
+# This should return 404 or 403, never the image
+curl -I https://your-domain.com/../photos/files/family_portrait.jpg
+```
+
+If your host allows `.htaccess` files, add an extra layer of protection by creating
+`~/photos/.htaccess`:
+
+```apache
+# Deny all direct access to the photo archive
+Deny from all
+```
+
+### 17.7 PHP configuration on shared hosting
+
+Most shared hosts don't let you edit `php.ini` directly, but you can often set values via
+`.htaccess` or a `php.ini` file in the application directory.
+
+**Create `~/public_html/viewer/.htaccess`:**
+
+```apache
+# Ensure PHP runs as CGI/FastCGI
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /viewer/
+    
+    # Force HTTPS
+    RewriteCond %{HTTPS} off
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# PHP settings (if allowed by host)
+<IfModule mod_php.c>
+    php_value memory_limit 256M
+    php_value max_execution_time 60
+    php_value upload_max_filesize 1M
+    php_value post_max_size 1M
+</IfModule>
+
+# Prevent directory listing
+Options -Indexes
+
+# Block access to everything except index.php
+<FilesMatch "^(?!index\.php$).*">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+```
+
+**Alternative: `php.ini` in the viewer directory** (if your host supports it):
+
+```ini
+memory_limit = 256M
+max_execution_time = 60
+upload_max_filesize = 1M
+post_max_size = 1M
+```
+
+### 17.8 File permissions
+
+Set correct permissions so PHP can read the photos but the files are not world-writable:
+
+```bash
+# Set ownership (if you have sudo access; otherwise skip)
+sudo chown -R yourusername:yourusername ~/photos/files
+
+# Directories: readable and executable
+find ~/photos/files -type d -exec chmod 755 {} \;
+
+# Files: readable, not writable by others
+find ~/photos/files -type f -exec chmod 644 {} \;
+
+# Application file: readable by PHP
+chmod 644 ~/public_html/viewer/index.php
+```
+
+### 17.9 Testing the deployment
+
+1. **Syntax check:**
+   ```bash
+   php -l ~/public_html/viewer/index.php
+   ```
+   Should output `No syntax errors detected`.
+
+2. **Open the application:**
+   Navigate to `https://your-domain.com/viewer/` in your browser.
+
+3. **Verify login:**
+   - You should see the login screen with a Google sign-in button.
+   - Click the button, sign in with your allowed Google account.
+   - You should be redirected to the photo browser.
+
+4. **Verify photo access:**
+   - Browse folders, view photos, check the topbar metadata.
+   - Try downloading a photo — it should be the full-resolution original.
+   - Try navigating to a parent folder and into subfolders.
+
+5. **Verify security:**
+   - Open an incognito window and try accessing `https://your-domain.com/viewer/?action=stream&path=family_portrait.jpg` — you should see a login prompt, not the image.
+   - Try `https://your-domain.com/viewer/?action=browse&dir=../public_html` — you should see a 404 error.
+
+### 17.10 Adding new photos
+
+To add new photos, simply copy them to the `files/` directory:
+
+```bash
+# Add a new folder
+cp -r ~/Pictures/2026-Events ~/photos/files/
+
+# Add individual files
+cp ~/Pictures/new_photo.jpg ~/photos/files/
+```
+
+The application picks up new files immediately — no cache clearing or restart needed. The resize
+cache is generated on first view.
+
+### 17.11 Updating the application
+
+To update to a new version:
+
+```bash
+# Backup the current file
+cp ~/public_html/viewer/index.php ~/public_html/viewer/index.php.bak
+
+# Copy the new file
+cp index.php ~/public_html/viewer/index.php
+
+# Verify syntax
+php -l ~/public_html/viewer/index.php
+
+# If there are new configuration constants, copy your values from the backup
+# (The CONFIGURATION block is at the top of the file)
+```
+
+Always check the CONFIGURATION block of the new version — new constants may have been added with
+defaults that you want to customize.
+
+### 17.12 Shared hosting limitations to be aware of
+
+| Limitation | Impact | Workaround |
+| --- | --- | --- |
+| No ffmpeg | Video posters captured in-browser instead of server-side | Accept the slight delay on first view, or pre-convert videos to include a poster |
+| Low memory limit (e.g., 128M) | Very large images (>40 MP) are streamed as-is | The app handles this gracefully; downloads are always full-resolution |
+| No SSH access | Cannot run commands; must use file manager | Use the control panel's file manager to create directories and upload files |
+| PHP version < 8.1 | Application will not run | Contact host about upgrading or choose a different host |
+| Shared IP for SSL | Some older hosts use shared IPs that complicate Let's Encrypt | Most modern hosts handle this; ask your host if you're unsure |
+
+---
+
+## 18. Troubleshooting
 
 **Every request shows "HTTPS is required".**
 The application refuses plain HTTP before creating a session. Confirm the web server or FastCGI
@@ -1125,7 +1514,7 @@ service worker or disk cache can still serve old markup.
 
 ---
 
-## 17. Operational checklist
+## 19. Operational checklist
 
 ### Before first deploy
 
@@ -1157,20 +1546,23 @@ service worker or disk cache can still serve old markup.
 - [ ] Below 480 px the metadata collapses into `ⓘ` and the counter stays readable
 - [ ] Breadcrumbs truncate but Root and the current folder stay clickable
 - [ ] The drawer opens, jumps to a thumbnail, and returns focus on close
+- [ ] Drawer: search filters thumbnails, sort and type filter work, thumbnail size changes
 - [ ] Video: poster in the slider, overlay plays, scrub to 90 %, PiP, fullscreen, auto-hide
-- [ ] Keyboard: arrows, `Backspace`, `D`, `G`, `Escape`
+- [ ] View controls: fit modes (C/V/F) change image fit, slideshow (S) auto-advances, rotation (R) rotates, lock (L) preserves rotation
+- [ ] Keyboard: arrows, `Home`/`End`, `Backspace`, `D`, `G`, `S`, `C`, `V`, `F`, `R`, `L`, `Enter`/`Space` (video), `Escape`
 
 ---
 
-## 18. Repository layout
+## 20. Repository layout
 
 ```text
 squiddy-viewer/
-├── index.php              # the application (single file)
+├── index.php              # the application (single file, v0.2.0)
 ├── config.example.php     # configuration block with placeholders only
 ├── SPEC.md                # the specification this was built against
 ├── README.md              # this document
 ├── .gitignore             # ignores local config and cache artefacts
+├── .junie/                # agent guidelines and plans (git-ignored)
 └── tests/
     ├── app.runner.php     # entry point: php tests/app.runner.php
     ├── Support/
@@ -1197,7 +1589,7 @@ DocumentRoot and configure the constants at the top.
 
 ---
 
-## 19. Licence and credits
+## 21. Licence and credits
 
 - **Application code:** written for this project.
 - **Slider:** [`squidjam/FlexSlider`](https://github.com/squidjam/FlexSlider) — a dependency-free
