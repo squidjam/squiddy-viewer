@@ -38,9 +38,28 @@ define('ALLOWED_VIDEO_EXTENSIONS', ['mp4', 'm4v', 'mov', 'webm']);
 define('FFMPEG_PATH',          '');
 // Keep HTTP disabled except during explicit loopback-only development.
 define('ALLOW_INSECURE_LOCALHOST', false);
+
+// Development mode: auto-authenticates and uses local mock data.
+// Set to true for local development; MUST be false in production.
+define('DEV_MODE', true);
+
 define('OAUTH_TTL_SECONDS', 600);
 // Decode budget independent of PHP memory_limit (GD allocations vary by build).
 define('MAX_DECODE_PIXELS', 40000000);
+
+// ============================================================================
+// DEV MODE: Set up mock data directory (session auth happens after session start)
+// ============================================================================
+if (DEV_MODE) {
+    $GLOBALS['__dev_photos_dir'] = __DIR__ . '/mock_photos';
+    if (!is_dir($GLOBALS['__dev_photos_dir'])) {
+        mkdir($GLOBALS['__dev_photos_dir'], 0755, true);
+    }
+    $real = realpath($GLOBALS['__dev_photos_dir']);
+    if ($real) {
+        $GLOBALS['__dev_photos_dir'] = $real;
+    }
+}
 // Deployment: PHP 8.1+, curl/fileinfo/json/session; optional gd/exif/ffmpeg.
 // Set viewer/ as DocumentRoot, keep ../files outside it, and terminate HTTPS
 // in PHP or configure HTTPS=on through a TRUSTED web-server/proxy mapping.
@@ -110,7 +129,7 @@ function destroySession(): void
 // Refuse insecure production requests before creating a session cookie.
 $loopback = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
 // @phpstan-ignore-next-line (ALLOW_INSECURE_LOCALHOST is a runtime config toggle)
-if (!isHttps() && !(ALLOW_INSECURE_LOCALHOST && $loopback)) {
+if (!isHttps() && !DEV_MODE && !(ALLOW_INSECURE_LOCALHOST && $loopback)) {
     http_response_code(400);
     header('Content-Type: text/plain; charset=UTF-8');
     exit('HTTPS is required. Configure HTTPS correctly at the web server.');
@@ -130,6 +149,14 @@ if (isset($_SESSION['last_activity'], $_SESSION['created_at'])
 $_SESSION['created_at']    ??= $now;
 $_SESSION['last_activity']   = $now;
 $_SESSION['csrf_token']    ??= bin2hex(random_bytes(32));
+
+// Dev mode: auto-authenticate after all session initialization
+if (DEV_MODE) {
+    $_SESSION['authenticated'] = true;
+    $_SESSION['user_email'] = 'dev@localhost';
+    $_SESSION['user_sub'] = 'dev';
+    $_SESSION['user_avatar'] = '';
+}
 
 // ============================================================================
 // 3. HELPER FUNCTIONS
@@ -159,6 +186,10 @@ function url(array $query = []): string
 
 function isAuthenticated(): bool
 {
+    // Dev mode bypasses all auth checks
+    if (DEV_MODE) {
+        return ($_SESSION['authenticated'] ?? false) === true;
+    }
     return ($_SESSION['authenticated'] ?? false) === true
         && is_string($_SESSION['user_email'] ?? null)
         && strcasecmp(trim($_SESSION['user_email']), trim(ALLOWED_EMAIL)) === 0
@@ -206,21 +237,23 @@ function resolveSafePath(string $relativePath, bool $expectDir): ?string
             }
         }
     }
-    if (PHOTOS_BASE_DIR === '' || !is_dir(PHOTOS_BASE_DIR)) {
+    // Use dev photos directory in dev mode
+    $baseDir = DEV_MODE ? ($GLOBALS['__dev_photos_dir'] ?? '') : PHOTOS_BASE_DIR;
+    if ($baseDir === '' || !is_dir($baseDir)) {
         return null;
     }
     $candidate = $relativePath === ''
-        ? PHOTOS_BASE_DIR
-        : PHOTOS_BASE_DIR . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+        ? $baseDir
+        : $baseDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
     $real = realpath($candidate);
     if ($real === false) {
         return null;
     }
     // Strict jail check: also defeats symlinks pointing outside files/.
-    if ($real !== PHOTOS_BASE_DIR && !str_starts_with($real, PHOTOS_BASE_DIR . DIRECTORY_SEPARATOR)) {
+    if ($real !== $baseDir && !str_starts_with($real, $baseDir . DIRECTORY_SEPARATOR)) {
         return null;
     }
-    $canonicalRelative = ltrim(substr($real, strlen(PHOTOS_BASE_DIR)), DIRECTORY_SEPARATOR);
+    $canonicalRelative = ltrim(substr($real, strlen($baseDir)), DIRECTORY_SEPARATOR);
     foreach (explode(DIRECTORY_SEPARATOR, $canonicalRelative) as $segment) {
         if ($segment !== '' && $segment[0] === '.') return null;
     }
@@ -536,8 +569,9 @@ function countVisibleEntries(string $realDir): int
         }
         $full = $realDir . DIRECTORY_SEPARATOR . $name;
         $real = realpath($full);
-        if ($real === false || !str_starts_with($real, PHOTOS_BASE_DIR . DIRECTORY_SEPARATOR)) continue;
-        $relative = substr($real, strlen(PHOTOS_BASE_DIR) + 1);
+        $baseDir = DEV_MODE ? ($GLOBALS['__dev_photos_dir'] ?? '') : PHOTOS_BASE_DIR;
+        if ($real === false || !str_starts_with($real, $baseDir . DIRECTORY_SEPARATOR)) continue;
+        $relative = substr($real, strlen($baseDir) + 1);
         if (resolveSafePath($relative, is_dir($real)) !== null
             && (is_dir($real) || detectMime($real) !== null)) {
             $n++;
@@ -1066,9 +1100,10 @@ switch ($action) {
     // ---- Explorer UI (default) ---------------------------------------------
     case 'browse':
         requireAuth(); // Renders the login view and exits when signed out.
-        if (PHOTOS_BASE_DIR === '') {
+        $browseBaseDir = DEV_MODE ? ($GLOBALS['__dev_photos_dir'] ?? '') : PHOTOS_BASE_DIR;
+        if ($browseBaseDir === '' || !is_dir($browseBaseDir)) {
             renderMessagePage(500, 'Photo folder not found',
-                'The photo directory "files" must exist next to the folder containing index.php.');
+                DEV_MODE ? 'Dev mode: mock_photos directory could not be created.' : 'The photo directory "files" must exist next to the folder containing index.php.');
         }
         $relDir  = $_GET['dir'] ?? '';
         $realDir = is_string($relDir) ? resolveSafePath($relDir, true) : null;
