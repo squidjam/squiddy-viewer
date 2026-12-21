@@ -54,6 +54,13 @@ if (!is_string(PHOTOS_BASE_DIR) || !is_bool(DEV_MODE)
     $failConfiguration();
 }
 
+$themeAddonDirectory = __DIR__ . DIRECTORY_SEPARATOR . 'addons' . DIRECTORY_SEPARATOR . 'themes';
+$themeAddonEnabled = defined('ENABLE_THEME_ADDON') && ENABLE_THEME_ADDON === true
+    && is_file($themeAddonDirectory . DIRECTORY_SEPARATOR . 'themes.css')
+    && is_readable($themeAddonDirectory . DIRECTORY_SEPARATOR . 'themes.css')
+    && is_file($themeAddonDirectory . DIRECTORY_SEPARATOR . 'themes.js')
+    && is_readable($themeAddonDirectory . DIRECTORY_SEPARATOR . 'themes.js');
+
 // ============================================================================
 // DEV MODE: Set up mock data directory (session auth happens after session start)
 // ============================================================================
@@ -788,6 +795,59 @@ function base64urlDecode(string $input): string|false
     return base64_decode(strtr($input, '-_', '+/'), true);
 }
 
+function encodeAsn1Length(int $length): string
+{
+    if ($length < 0x80) {
+        return chr($length);
+    }
+
+    $encodedLength = '';
+    while ($length > 0) {
+        $encodedLength = chr($length & 0xff) . $encodedLength;
+        $length >>= 8;
+    }
+
+    return chr(0x80 | strlen($encodedLength)) . $encodedLength;
+}
+
+function encodeAsn1PositiveInteger(string $bytes): string
+{
+    if ($bytes === '') {
+        return '';
+    }
+
+    if ((ord($bytes[0]) & 0x80) !== 0) {
+        $bytes = "\x00" . $bytes;
+    }
+
+    return "\x02" . encodeAsn1Length(strlen($bytes)) . $bytes;
+}
+
+function rsaPublicKeyPemFromJwk(string $modulus, string $exponent): string|false
+{
+    $modulusDer = encodeAsn1PositiveInteger($modulus);
+    $exponentDer = encodeAsn1PositiveInteger($exponent);
+    if ($modulusDer === '' || $exponentDer === '') {
+        return false;
+    }
+
+    $rsaOid = "\x06\x09\x2a\x86\x48\x86\xf7\x0d\x01\x01\x01";
+    $nullParams = "\x05\x00";
+    $algorithmId = $rsaOid . $nullParams;
+    $algorithmIdDer = "\x30" . encodeAsn1Length(strlen($algorithmId)) . $algorithmId;
+
+    $rsaKeyContent = $modulusDer . $exponentDer;
+    $rsaKey = "\x30" . encodeAsn1Length(strlen($rsaKeyContent)) . $rsaKeyContent;
+    $bitStringContent = "\x00" . $rsaKey;
+    $bitString = "\x03" . encodeAsn1Length(strlen($bitStringContent)) . $bitStringContent;
+    $spkiContent = $algorithmIdDer . $bitString;
+    $spki = "\x30" . encodeAsn1Length(strlen($spkiContent)) . $spkiContent;
+
+    return "-----BEGIN PUBLIC KEY-----\n"
+        . chunk_split(base64_encode($spki), 64, "\n")
+        . "-----END PUBLIC KEY-----";
+}
+
 /**
  * Verify a Google ID token locally using the public JWK from Google.
  * Returns [httpStatus, claimsArray|null]. Status 200 means success.
@@ -834,45 +894,21 @@ function verifyGoogleIdTokenLocally(string $idToken, string $clientId): array
     }
 
     // Reconstruct the RSA public key from JWK parameters
-    $n = base64urlDecode($matchingKey['n']);
-    $e = base64urlDecode($matchingKey['e']);
-    if ($n === false || $e === false) {
+    $encodedModulus = $matchingKey['n'] ?? null;
+    $encodedExponent = $matchingKey['e'] ?? null;
+    if (!is_string($encodedModulus) || !is_string($encodedExponent)) {
+        return [400, null];
+    }
+    $n = base64urlDecode($encodedModulus);
+    $e = base64urlDecode($encodedExponent);
+    if ($n === false || $e === false || $n === '' || $e === '') {
         return [400, null];
     }
 
-    // Build X.509 SubjectPublicKeyInfo DER structure
-    // RSAEncryption OID: 1.2.840.113549.1.1.1 = 06 09 2a 86 48 86 f7 0d 01 01 01
-    // NULL parameters: 05 00
-    $rsaOid = "\x06\x09\x2a\x86\x48\x86\xf7\x0d\x01\x01\x01";
-    $nullParams = "\x05\x00";
-
-    // Encode modulus as positive INTEGER
-    $nBytes = $n;
-    if ($nBytes[0] & 0x80) $nBytes = "\x00" . $nBytes;
-    $nDer = "\x02" . chr(strlen($nBytes)) . $nBytes;
-
-    // Encode exponent as positive INTEGER
-    $eBytes = $e;
-    if ($eBytes[0] & 0x80) $eBytes = "\x00" . $eBytes;
-    $eDer = "\x02" . chr(strlen($eBytes)) . $eBytes;
-
-    // Sequence of (modulus, exponent)
-    $algorithmId = $rsaOid . $nullParams;
-    $algorithmIdDer = "\x30" . chr(strlen($algorithmId)) . $algorithmId;
-    $publicKey = $nDer . $eDer;
-    $publicKeyDer = "\x30" . chr(strlen($publicKey)) . $publicKey;
-
-    // BIT STRING wrapping (0 unused bits)
-    $bitString = "\x03" . chr(strlen($publicKeyDer) + 1) . "\x00" . $publicKeyDer;
-
-    // Top-level SEQUENCE
-    $spkiContent = $algorithmIdDer . $bitString;
-    $spki = "\x30" . chr(strlen($spkiContent)) . $spkiContent;
-
-    // PEM encode
-    $pem = "-----BEGIN PUBLIC KEY-----\n"
-        . chunk_split(base64_encode($spki), 64, "\n")
-        . "-----END PUBLIC KEY-----";
+    $pem = rsaPublicKeyPemFromJwk($n, $e);
+    if ($pem === false) {
+        return [400, null];
+    }
 
     $publicKeyResource = openssl_pkey_get_public($pem);
     if ($publicKeyResource === false) {
@@ -982,7 +1018,8 @@ switch ($action) {
         unset($_SESSION['oauth_state'], $_SESSION['oauth_started'], $_SESSION['oauth_nonce'], $_SESSION['oauth_verifier']);
         if ($oauthStarted < time() - OAUTH_TTL_SECONDS || $oauthStarted > time()
             || !is_string($oauthNonce) || $oauthNonce === '' || !is_string($oauthVerifier) || $oauthVerifier === '') {
-            denyLogin('expired or missing OAuth transaction');
+            renderMessagePage(403, 'Sign-in expired', 'This sign-in attempt expired or could not be resumed. Please start again.',
+                url(['action' => 'login']), 'Start sign-in');
         }
         if (!is_string($expectedState) || !is_string($givenState) || !hash_equals($expectedState, $givenState)) {
             renderMessagePage(403, 'Sign-in could not be verified',
@@ -1214,8 +1251,34 @@ function icon(string $name): string
         . 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $paths[$name] . '</svg>';
 }
 
+function renderThemeSelector(): void
+{
+    global $themeAddonEnabled;
+    if (!$themeAddonEnabled) {
+        return;
+    }
+    ?>
+    <select class="theme-select" id="themeSelect" aria-label="Color theme">
+      <option value="classic">Classic</option>
+      <option value="antique">Antique</option>
+      <option value="arcade">Arcade</option>
+      <option value="cyberpunk">Cyberpunk</option>
+      <option value="fantasy">Fantasy</option>
+      <option value="frutiger-aero">Frutiger Aero</option>
+      <option value="frutiger-kawaii">Frutiger Kawaii</option>
+      <option value="glass">Glass</option>
+      <option value="holo">Holo</option>
+      <option value="neumorphic">Neumorphic</option>
+      <option value="persona-5">Persona 5</option>
+      <option value="steampunk">Steampunk</option>
+      <option value="vaporwave">Vaporwave</option>
+    </select>
+    <?php
+}
+
 function renderHead(string $title): void
 {
+    global $themeAddonEnabled;
     header('Content-Type: text/html; charset=UTF-8');
     header('Cache-Control: no-store');
     ?><!DOCTYPE html>
@@ -1228,12 +1291,21 @@ function renderHead(string $title): void
 <title><?= e($title) ?></title>
 <script nonce="<?= e(CSP_NONCE) ?>">
 try {
+  <?php if ($themeAddonEnabled): ?>
+  const palettes = ['classic', 'antique', 'arcade', 'cyberpunk', 'fantasy', 'frutiger-aero', 'frutiger-kawaii', 'glass', 'holo', 'neumorphic', 'persona-5', 'steampunk', 'vaporwave'];
+  const palette = localStorage.getItem('squiddy-viewer-palette');
+  document.documentElement.dataset.palette = palettes.includes(palette) ? palette : 'classic';
+  <?php endif; ?>
   if (localStorage.getItem('squiddy-viewer-theme') === 'light') {
     document.documentElement.dataset.theme = 'light';
   }
 } catch {}
 </script>
 <link rel="stylesheet" href="styles.css">
+<?php if ($themeAddonEnabled): ?>
+<link rel="stylesheet" href="addons/themes/themes.css">
+<script defer src="addons/themes/themes.js"></script>
+<?php endif; ?>
 <?php
 }
 
@@ -1496,6 +1568,7 @@ function renderTextDocument(string $relativePath, string $contents): void
   </div>
   <div class="tb-right">
     <a class="dl-btn" href="<?= e(url(['action' => 'download', 'path' => $relativePath])) ?>" title="Download original" aria-label="Download original"><?= icon('download') ?><span class="label">Download</span></a>
+    <?php renderThemeSelector(); ?>
     <button class="icon-btn theme-toggle" id="themeToggle" type="button" title="Switch to light mode" aria-label="Switch to light mode" aria-pressed="false">
       <span class="theme-icon-sun" aria-hidden="true"><?= icon('sun') ?></span><span class="theme-icon-moon" aria-hidden="true"><?= icon('moon') ?></span>
     </button>
@@ -1665,6 +1738,7 @@ function renderExplorerView(string $relDir, array $contents): void
       <button class="icon-btn" id="gridBtn" type="button" title="Thumbnail drawer (G)" aria-label="Thumbnail drawer" aria-expanded="false" aria-controls="drawer"><?= icon('grid') ?></button>
       <a class="dl-btn" id="dlBtn" href="<?= e(url(['action' => 'download', 'path' => $images[0]['rel']])) ?>" title="Download original (D)" aria-label="Download original"><?= icon('download') ?><span class="label">Download</span></a>
     <?php endif; ?>
+    <?php renderThemeSelector(); ?>
     <button class="icon-btn theme-toggle" id="themeToggle" type="button" title="Switch to light mode" aria-label="Switch to light mode" aria-pressed="false">
       <span class="theme-icon-sun" aria-hidden="true"><?= icon('sun') ?></span><span class="theme-icon-moon" aria-hidden="true"><?= icon('moon') ?></span>
     </button>
@@ -1789,7 +1863,9 @@ function renderExplorerView(string $relDir, array $contents): void
 <?php if ($total > 0): ?>
 <aside class="drawer" id="drawer" aria-label="Thumbnails" aria-hidden="true" inert>
   <div class="drawer-toolbar">
-    <input class="drawer-search" id="drawerSearch" type="search" placeholder="Search files…" autocomplete="off" aria-label="Search thumbnails">
+    <div class="drawer-search-wrap">
+      <input class="drawer-search" id="drawerSearch" type="search" placeholder="Search files…" autocomplete="off" aria-label="Search thumbnails">
+    </div>
     <div class="drawer-controls">
       <div class="ctrl-group">
         <span class="ctrl-label">Sort</span>

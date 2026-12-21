@@ -1,0 +1,289 @@
+/* Optional color and surface themes for Squiddy Viewer. */
+:root {
+  --theme-atmosphere: none;
+  --theme-chrome-image: none;
+  --theme-chrome-shadow: none;
+  --theme-panel-image: none;
+  --theme-panel-shadow: none;
+  --theme-button-image: none;
+  --theme-button-shadow: none;
+}
+
+:root[data-palette]:not([data-palette="classic"]) body {
+  background-color: var(--surface);
+  background-image: var(--theme-atmosphere);
+  background-attachment: fixed;
+}
+:root[data-palette]:not([data-palette="classic"]) .topbar,
+:root[data-palette]:not([data-palette="classic"]) .folderbar {
+  background-image: var(--theme-chrome-image);
+  box-shadow: var(--theme-chrome-shadow);
+  backdrop-filter: var(--theme-chrome-filter, none);
+  -webkit-backdrop-filter: var(--theme-chrome-filter, none);
+}
+:root[data-palette]:not([data-palette="classic"]) .folder-card,
+:root[data-palette]:not([data-palette="classic"]) .folder-item,
+:root[data-palette]:not([data-palette="classic"]) .card,
+:root[data-palette]:not([data-palette="classic"]) .markdown-document,
+:root[data-palette]:not([data-palette="classic"]) .text-document,
+:root[data-palette]:not([data-palette="classic"]) .info-pop {
+  background-image: var(--theme-panel-image);
+  box-shadow: var(--theme-panel-shadow);
+}
+:root[data-palette]:not([data-palette="classic"]) .btn,
+:root[data-palette]:not([data-palette="classic"]) .dl-btn,
+:root[data-palette]:not([data-palette="classic"]) .icon-btn,
+:root[data-palette]:not([data-palette="classic"]) .theme-select {
+  background-image: var(--theme-button-image);
+  box-shadow: var(--theme-button-shadow);
+}
+.theme-select {
+  width: 112px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background-color: var(--elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.theme-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 479px) {
+  .theme-select { width: 88px; padding: 0 4px; font-size: 11px; }
+}
+
+:root[data-palette="antique"] {
+  --surface: #30261e; --elevated: #49392b; --text: #f0dfc5; --muted: #c5ad8e;
+  --accent: #bd8150; --accent-light: #d7a26e; --accent-contrast: #24170e;
+  --theme-atmosphere: radial-gradient(ellipse at 18% 12%, rgba(196, 146, 86, .18), transparent 42%), repeating-linear-gradient(5deg, transparent 0 48px, rgba(233, 206, 163, .035) 49px 50px), linear-gradient(145deg, #30261e, #51402f);
+  --theme-chrome-image: linear-gradient(110deg, #59422e, #3e3025);
+  --theme-panel-image: repeating-linear-gradient(0deg, rgba(244, 224, 188, .035) 0 1px, transparent 1px 5px), linear-gradient(135deg, rgba(196, 146, 86, .12), transparent 70%);
+  --theme-button-image: linear-gradient(180deg, #d19a68, #9b633d);
+  --theme-button-shadow: inset 0 1px rgba(255,255,255,.25), 0 3px 8px rgba(0,0,0,.24);
+}
+:root[data-theme="light"][data-palette="antique"] {
+  --surface: #e7dcc9; --elevated: #f5ecdc; --text: #382d23; --muted: #6f5b45;
+  --accent: #89552f; --accent-light: #a76d3e; --accent-contrast: #fff8ed;
+  --theme-atmosphere: radial-gradient(ellipse at 18% 12%, rgba(164, 111, 63, .14), transparent 42%), repeating-linear-gradient(5deg, transparent 0 48px, rgba(105, 78, 49, .035) 49px 50px), linear-gradient(145deg, #e7dcc9, #f3ead9);
+  --theme-chrome-image: linear-gradient(110deg, #f7edda, #e4d4bc);
+  --theme-button-image: linear-gradient(180deg, #a76d3e, #89552f);
+}
+
+:root[data-palette="arcade"] {
+  --surface: #11102a; --elevated: #211d45; --text: #f4efff; --muted: #b7afd8;
+  --accent: #ff4fd8; --accent-light: #ff84e5; --accent-contrast: #24102a;
+  --theme-atmosphere: linear-gradient(rgba(18, 15, 43, .2), rgba(18, 15, 43, .2)), repeating-linear-gradient(0deg, transparent 0 38px, rgba(96, 235, 255, .09) 39px 40px), radial-gradient(ellipse at 50% 110%, rgba(255, 79, 216, .35), transparent 55%), linear-gradient(135deg, #151132, #0c2640);
+  --theme-chrome-image: linear-gradient(90deg, #29183f, #172b4c);
+  --theme-panel-image: linear-gradient(135deg, rgba(255,79,216,.12), transparent 60%), repeating-linear-gradient(0deg, transparent 0 5px, rgba(96,235,255,.025) 6px 7px);
+  --theme-button-image: linear-gradient(135deg, #ff4fd8, #724dff);
+  --theme-button-shadow: 0 0 12px rgba(255,79,216,.28);
+}
+:root[data-theme="light"][data-palette="arcade"] {
+  --surface: #e6e5f5; --elevated: #f7f5ff; --text: #211b40; --muted: #5b5577;
+  --accent: #a3299b; --accent-light: #c342b6; --accent-contrast: #fff;
+  --theme-atmosphere: repeating-linear-gradient(0deg, transparent 0 38px, rgba(48,108,178,.07) 39px 40px), radial-gradient(ellipse at 50% 110%, rgba(227,89,201,.2), transparent 55%), linear-gradient(135deg, #ebe8ff, #dceef8);
+  --theme-chrome-image: linear-gradient(90deg, #f4e7fb, #e0edfa);
+  --theme-button-image: linear-gradient(135deg, #c342b6, #6554cf);
+}
+
+:root[data-palette="cyberpunk"] {
+  --surface: #100b18; --elevated: #211426; --text: #f8eaff; --muted: #c1a8ca;
+  --accent: #ff2d95; --accent-light: #ff68b6; --accent-contrast: #250719;
+  --theme-atmosphere: radial-gradient(ellipse at 12% 20%, rgba(255,45,149,.23), transparent 38%), radial-gradient(ellipse at 88% 82%, rgba(0,232,255,.17), transparent 40%), linear-gradient(135deg, #100b18, #24102b);
+  --theme-chrome-image: linear-gradient(100deg, #32132f, #17162a);
+  --theme-panel-image: linear-gradient(115deg, rgba(255,45,149,.12), transparent 50%, rgba(0,232,255,.08));
+  --theme-button-image: linear-gradient(120deg, #ff2d95, #a62cff);
+  --theme-button-shadow: 0 0 12px rgba(255,45,149,.3);
+}
+:root[data-theme="light"][data-palette="cyberpunk"] {
+  --surface: #eee5ef; --elevated: #fff8ff; --text: #29172c; --muted: #684e70;
+  --accent: #c41470; --accent-light: #e23591; --accent-contrast: #fff;
+  --theme-atmosphere: radial-gradient(ellipse at 12% 20%, rgba(209,53,137,.16), transparent 38%), radial-gradient(ellipse at 88% 82%, rgba(0,157,183,.12), transparent 40%), linear-gradient(135deg, #f6e8f4, #e0f1f3);
+  --theme-chrome-image: linear-gradient(100deg, #f5dff0, #e1edf4);
+  --theme-button-image: linear-gradient(120deg, #e23591, #7842bd);
+}
+
+:root[data-palette="fantasy"] {
+  --surface: #171126; --elevated: #29213e; --text: #f3edff; --muted: #c0b5d8;
+  --accent: #b398ff; --accent-light: #c6b4ff; --accent-contrast: #201733;
+  --theme-atmosphere: radial-gradient(circle at 16% 22%, rgba(255,223,150,.13) 0 2px, transparent 3px), radial-gradient(circle at 82% 72%, rgba(179,152,255,.18), transparent 36%), linear-gradient(145deg, #171126, #243347);
+  --theme-chrome-image: linear-gradient(110deg, #332541, #202c3c);
+  --theme-panel-image: linear-gradient(145deg, rgba(179,152,255,.13), transparent 60%), linear-gradient(180deg, rgba(255,255,255,.04), transparent);
+  --theme-button-image: linear-gradient(145deg, #b398ff, #687fc2);
+  --theme-button-shadow: 0 4px 12px rgba(128,101,197,.22);
+}
+:root[data-theme="light"][data-palette="fantasy"] {
+  --surface: #e8e5f1; --elevated: #f7f5fc; --text: #302744; --muted: #655b78;
+  --accent: #7054b4; --accent-light: #8d73cc; --accent-contrast: #fff;
+  --theme-atmosphere: radial-gradient(circle at 16% 22%, rgba(196,155,83,.13) 0 2px, transparent 3px), radial-gradient(circle at 82% 72%, rgba(112,84,180,.15), transparent 36%), linear-gradient(145deg, #f4eafa, #e0eff0);
+  --theme-chrome-image: linear-gradient(110deg, #f2e7f7, #e2ecef);
+  --theme-button-image: linear-gradient(145deg, #8d73cc, #687fc2);
+}
+
+:root[data-palette="frutiger-aero"] {
+  --surface: #08243a; --elevated: #103b56; --text: #eafaff; --muted: #b6d7e8;
+  --accent: #38bdf8; --accent-light: #65e6b3; --accent-contrast: #06283a;
+  --theme-atmosphere: radial-gradient(circle at 12% 18%, rgba(122,224,255,.17) 0 1px, transparent 2px), radial-gradient(circle at 78% 24%, rgba(167,255,224,.18) 0 34px, transparent 36px), radial-gradient(circle at 88% 82%, rgba(98,198,255,.14) 0 58px, transparent 60px), linear-gradient(145deg, #061a2e, #0c4665);
+  --theme-chrome-image: linear-gradient(180deg, #1d6284, #103b56);
+  --theme-panel-image: linear-gradient(145deg, rgba(255,255,255,.18), rgba(161,226,255,.05) 45%, transparent 70%);
+  --theme-button-image: linear-gradient(180deg, #9af4d3, #38bdf8);
+  --theme-button-shadow: inset 0 1px rgba(255,255,255,.55), 0 4px 12px rgba(30,166,207,.24);
+  --theme-chrome-filter: blur(12px);
+}
+:root[data-theme="light"][data-palette="frutiger-aero"] {
+  --surface: #dceeff; --elevated: rgba(255,255,255,.86); --text: #14324a; --muted: #456b82;
+  --accent: #168fc4; --accent-light: #37b9a2; --accent-contrast: #fff;
+  --theme-atmosphere: radial-gradient(circle at 12% 18%, rgba(75,168,219,.13) 0 1px, transparent 2px), radial-gradient(circle at 78% 24%, rgba(167,255,224,.34) 0 34px, transparent 36px), radial-gradient(circle at 88% 82%, rgba(98,198,255,.2) 0 58px, transparent 60px), linear-gradient(145deg, #cce4ff, #e8f7ff 60%, #d7f5ec);
+  --theme-chrome-image: linear-gradient(180deg, rgba(255,255,255,.92), rgba(220,238,255,.82));
+  --theme-panel-image: linear-gradient(145deg, rgba(255,255,255,.72), rgba(132,207,244,.1) 45%, transparent 70%);
+  --theme-button-image: linear-gradient(180deg, #65e6b3, #168fc4);
+}
+
+:root[data-palette="frutiger-kawaii"] {
+  --surface: #17314b; --elevated: #264968; --text: #eefaff; --muted: #c4deee;
+  --accent: #80c9f2; --accent-light: #a3e6ee; --accent-contrast: #17314b;
+  --theme-atmosphere: repeating-linear-gradient(0deg, transparent 0 36px, rgba(177,231,255,.06) 37px 38px), radial-gradient(ellipse at 82% 20%, rgba(255,192,218,.22), transparent 34%), linear-gradient(145deg, #17314b, #315c79);
+  --theme-chrome-image: linear-gradient(110deg, #315c79, #244666);
+  --theme-panel-image: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 8px), linear-gradient(135deg, rgba(161,224,255,.14), rgba(255,192,218,.08));
+  --theme-button-image: linear-gradient(180deg, #b7ecff, #80c9f2);
+  --theme-button-shadow: inset 0 2px rgba(255,255,255,.5), 0 3px 8px rgba(12,54,82,.2);
+}
+:root[data-theme="light"][data-palette="frutiger-kawaii"] {
+  --surface: #dcedf8; --elevated: #f5fbff; --text: #183954; --muted: #52718a;
+  --accent: #4a9ed0; --accent-light: #74bddf; --accent-contrast: #fff;
+  --theme-atmosphere: repeating-linear-gradient(0deg, transparent 0 36px, rgba(81,154,201,.08) 37px 38px), radial-gradient(ellipse at 82% 20%, rgba(255,192,218,.3), transparent 34%), linear-gradient(145deg, #e5f5ff, #d8f0f3);
+  --theme-chrome-image: linear-gradient(110deg, #f9fdff, #dceef9);
+  --theme-panel-image: repeating-linear-gradient(0deg, rgba(78,150,194,.045) 0 2px, transparent 2px 8px), linear-gradient(135deg, rgba(255,255,255,.8), rgba(255,192,218,.13));
+  --theme-button-image: linear-gradient(180deg, #8bd1f2, #4a9ed0);
+}
+
+:root[data-palette="glass"] {
+  --surface: #18212b; --elevated: rgba(240,248,255,.13); --text: #f4f8fc; --muted: #c1d0dd;
+  --accent: #92c9f2; --accent-light: #b5e3ff; --accent-contrast: #10202e;
+  --theme-atmosphere: radial-gradient(ellipse at 20% 20%, rgba(95,164,217,.35), transparent 42%), radial-gradient(ellipse at 82% 76%, rgba(124,204,196,.24), transparent 40%), linear-gradient(135deg, #202d3b, #263d4b);
+  --theme-chrome-image: linear-gradient(135deg, rgba(255,255,255,.2), rgba(255,255,255,.07));
+  --theme-panel-image: linear-gradient(135deg, rgba(255,255,255,.2), rgba(255,255,255,.06));
+  --theme-panel-shadow: 0 8px 26px rgba(0,0,0,.18);
+  --theme-button-image: linear-gradient(135deg, rgba(255,255,255,.27), rgba(255,255,255,.08));
+  --theme-button-shadow: inset 0 1px rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.18);
+  --theme-chrome-filter: blur(12px);
+}
+:root[data-theme="light"][data-palette="glass"] {
+  --surface: #d9e8ef; --elevated: rgba(255,255,255,.46); --text: #203847; --muted: #536f7e;
+  --accent: #397fa3; --accent-light: #5599bb; --accent-contrast: #fff;
+  --theme-atmosphere: radial-gradient(ellipse at 20% 20%, rgba(95,164,217,.25), transparent 42%), radial-gradient(ellipse at 82% 76%, rgba(124,204,196,.2), transparent 40%), linear-gradient(135deg, #e7f1f6, #c9e2e4);
+  --theme-chrome-image: linear-gradient(135deg, rgba(255,255,255,.66), rgba(255,255,255,.28));
+  --theme-panel-image: linear-gradient(135deg, rgba(255,255,255,.54), rgba(255,255,255,.18));
+  --theme-button-image: linear-gradient(135deg, rgba(255,255,255,.75), rgba(255,255,255,.34));
+}
+
+:root[data-palette="holo"] {
+  --surface: #10152b; --elevated: #202846; --text: #f0f5ff; --muted: #b8c5e0;
+  --accent: #66e4e6; --accent-light: #8af3ed; --accent-contrast: #10222b;
+  --theme-atmosphere: radial-gradient(ellipse at 18% 25%, rgba(255,75,208,.2), transparent 37%), radial-gradient(ellipse at 82% 76%, rgba(83,224,236,.2), transparent 38%), linear-gradient(135deg, #171a39, #12363e);
+  --theme-chrome-image: linear-gradient(100deg, rgba(87,79,151,.55), rgba(36,105,117,.5));
+  --theme-panel-image: linear-gradient(135deg, rgba(255,105,217,.11), rgba(89,239,231,.1));
+  --theme-button-image: linear-gradient(120deg, #bb72f0, #54c9dd);
+  --theme-button-shadow: 0 0 12px rgba(102,228,230,.2);
+}
+:root[data-theme="light"][data-palette="holo"] {
+  --surface: #e7eafa; --elevated: #f8f9ff; --text: #252b4a; --muted: #5a6485;
+  --accent: #397d9e; --accent-light: #568eae; --accent-contrast: #fff;
+  --theme-atmosphere: radial-gradient(ellipse at 18% 25%, rgba(207,96,189,.16), transparent 37%), radial-gradient(ellipse at 82% 76%, rgba(83,182,193,.17), transparent 38%), linear-gradient(135deg, #f2e8fa, #dff3f1);
+  --theme-chrome-image: linear-gradient(100deg, #f4eafa, #e1f3f2);
+  --theme-panel-image: linear-gradient(135deg, rgba(198,107,211,.1), rgba(89,178,190,.09));
+  --theme-button-image: linear-gradient(120deg, #b778d2, #54a9bd);
+}
+
+:root[data-palette="neumorphic"] {
+  --surface: #202632; --elevated: #252d3b; --text: #e5e9f0; --muted: #aab4c3;
+  --accent: #8cb4e8; --accent-light: #a9c7ee; --accent-contrast: #182131;
+  --theme-atmosphere: radial-gradient(ellipse at 22% 20%, rgba(135,163,203,.13), transparent 42%), linear-gradient(145deg, #202632, #2d3542);
+  --theme-chrome-image: linear-gradient(145deg, #2d3542, #202632);
+  --theme-panel-image: linear-gradient(145deg, rgba(255,255,255,.035), rgba(0,0,0,.08));
+  --theme-panel-shadow: 7px 7px 16px rgba(0,0,0,.24), -6px -6px 16px rgba(255,255,255,.025);
+  --theme-button-image: linear-gradient(145deg, #2d3542, #202632);
+  --theme-button-shadow: 4px 4px 9px rgba(0,0,0,.26), -3px -3px 8px rgba(255,255,255,.035);
+}
+:root[data-theme="light"][data-palette="neumorphic"] {
+  --surface: #e3e7ed; --elevated: #e7ebf1; --text: #333d4d; --muted: #667386;
+  --accent: #577da9; --accent-light: #7195be; --accent-contrast: #fff;
+  --theme-atmosphere: radial-gradient(ellipse at 22% 20%, rgba(99,133,178,.12), transparent 42%), linear-gradient(145deg, #edf0f5, #dce2e9);
+  --theme-chrome-image: linear-gradient(145deg, #edf0f5, #dce2e9);
+  --theme-panel-image: linear-gradient(145deg, rgba(255,255,255,.42), rgba(69,83,103,.025));
+  --theme-panel-shadow: 7px 7px 16px rgba(118,130,148,.22), -6px -6px 16px rgba(255,255,255,.8);
+  --theme-button-image: linear-gradient(145deg, #edf0f5, #dce2e9);
+  --theme-button-shadow: 4px 4px 9px rgba(118,130,148,.22), -3px -3px 8px rgba(255,255,255,.8);
+}
+
+:root[data-palette="persona-5"] {
+  --surface: #171717; --elevated: #252525; --text: #fff; --muted: #d3d3d3;
+  --accent: #e52b36; --accent-light: #ff4652; --accent-contrast: #fff;
+  --theme-atmosphere: repeating-linear-gradient(132deg, transparent 0 78px, rgba(229,43,54,.09) 80px 84px, transparent 86px 132px), linear-gradient(135deg, #171717, #292323);
+  --theme-chrome-image: linear-gradient(110deg, #2f2929, #1d1b1b);
+  --theme-panel-image: linear-gradient(135deg, rgba(229,43,54,.12), transparent 55%, rgba(0,123,133,.05));
+  --theme-button-image: linear-gradient(145deg, #ef3340, #c51f2b);
+  --theme-button-shadow: 3px 3px 0 rgba(105,18,22,.24);
+}
+:root[data-theme="light"][data-palette="persona-5"] {
+  --surface: #f0eeee; --elevated: #fff; --text: #242222; --muted: #625e5e;
+  --accent: #c51f2b; --accent-light: #de3038; --accent-contrast: #fff;
+  --theme-atmosphere: repeating-linear-gradient(132deg, transparent 0 78px, rgba(197,31,43,.07) 80px 84px, transparent 86px 132px), linear-gradient(135deg, #f5f2f2, #e8e1e1);
+  --theme-chrome-image: linear-gradient(110deg, #fff, #eee8e8);
+  --theme-panel-image: linear-gradient(135deg, rgba(197,31,43,.08), transparent 55%, rgba(0,123,133,.035));
+  --theme-button-image: linear-gradient(145deg, #de3038, #b51c27);
+}
+
+:root[data-palette="steampunk"] {
+  --surface: #302724; --elevated: #493a31; --text: #e5d8c2; --muted: #c1b29a;
+  --accent: #cfa35c; --accent-light: #e2c485; --accent-contrast: #2c1f15;
+  --theme-atmosphere: radial-gradient(circle at 16% 18%, transparent 0 44px, rgba(207,163,92,.12) 45px 46px, transparent 47px 70px, rgba(207,163,92,.07) 71px 72px, transparent 73px), radial-gradient(circle at 84% 82%, transparent 0 62px, rgba(191,163,111,.09) 63px 64px, transparent 65px), linear-gradient(145deg, #302724, #493a31);
+  --theme-chrome-image: linear-gradient(110deg, #5c4a3d, #40332e);
+  --theme-panel-image: repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px), linear-gradient(180deg, rgba(207,163,92,.08), transparent 55%);
+  --theme-button-image: repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px), linear-gradient(180deg, #4d3a2f, #382a23);
+  --theme-button-shadow: inset 0 2px 4px rgba(0,0,0,.5), 0 0 6px rgba(207,163,92,.14);
+}
+:root[data-theme="light"][data-palette="steampunk"] {
+  --surface: #e9dfce; --elevated: #f7efdf; --text: #382d25; --muted: #6e5a44;
+  --accent: #89531e; --accent-light: #a2682d; --accent-contrast: #fff;
+  --theme-atmosphere: radial-gradient(circle at 16% 18%, transparent 0 44px, rgba(137,83,30,.08) 45px 46px, transparent 47px 70px, rgba(137,83,30,.04) 71px 72px, transparent 73px), repeating-linear-gradient(25deg, transparent 0 90px, rgba(97,69,43,.025) 91px, transparent 93px), linear-gradient(145deg, #f0e7d6, #e4d7c2 62%, #e8e7d8);
+  --theme-chrome-image: linear-gradient(110deg, #fff5e3, #e9ddc9);
+  --theme-panel-image: repeating-linear-gradient(135deg, rgba(97,69,43,.035) 0 1px, transparent 1px 4px), linear-gradient(180deg, rgba(255,255,255,.18), transparent 55%);
+  --theme-button-image: repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px), linear-gradient(180deg, #89531e, #694018);
+}
+
+:root[data-palette="vaporwave"] {
+  --surface: #211330; --elevated: #34204a; --text: #f9eaff; --muted: #d0b6df;
+  --accent: #ff78d1; --accent-light: #ff9de0; --accent-contrast: #35143a;
+  --theme-atmosphere: repeating-linear-gradient(0deg, transparent 0 30px, rgba(72,235,255,.09) 31px 32px), radial-gradient(ellipse at 50% 105%, rgba(255,91,184,.36), transparent 55%), linear-gradient(135deg, #26123c, #102d43);
+  --theme-chrome-image: linear-gradient(110deg, #51235f, #203b56);
+  --theme-panel-image: linear-gradient(135deg, rgba(255,120,209,.13), transparent 52%, rgba(72,235,255,.09));
+  --theme-button-image: linear-gradient(120deg, #ff78d1, #8e6cff);
+  --theme-button-shadow: 0 3px 12px rgba(255,91,184,.24);
+}
+:root[data-theme="light"][data-palette="vaporwave"] {
+  --surface: #eee4f3; --elevated: #fff7ff; --text: #382445; --muted: #705b80;
+  --accent: #be4b9d; --accent-light: #d667b4; --accent-contrast: #fff;
+  --theme-atmosphere: repeating-linear-gradient(0deg, transparent 0 30px, rgba(30,153,181,.08) 31px 32px), radial-gradient(ellipse at 50% 105%, rgba(235,96,171,.24), transparent 55%), linear-gradient(135deg, #f5e5f3, #e2f1f1);
+  --theme-chrome-image: linear-gradient(110deg, #f2e1f2, #e0eef4);
+  --theme-panel-image: linear-gradient(135deg, rgba(190,75,157,.1), transparent 52%, rgba(30,153,181,.07));
+  --theme-button-image: linear-gradient(120deg, #d667b4, #7564cb);
+}
+
+@keyframes theme-gradient-drift {
+  0%, 100% { background-position: 0 50%; }
+  50% { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-palette="vaporwave"] body,
+  :root[data-palette="cyberpunk"] body,
+  :root[data-palette="arcade"] body,
+  :root[data-palette="fantasy"] body,
+  :root[data-palette="holo"] body,
+  :root[data-palette="persona-5"] body {
+    background-size: 200% 200%;
+    animation: theme-gradient-drift 30s ease-in-out infinite;
+  }
+}

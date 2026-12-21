@@ -15,6 +15,7 @@ define('THUMB_MAX_DIMENSION', 480);
 define('ALLOWED_EXTENSIONS', ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif']);
 define('ALLOWED_VIDEO_EXTENSIONS', ['mp4', 'm4v', 'mov', 'webm']);
 define('ALLOWED_DOCUMENT_EXTENSIONS', ['txt', 'md']);
+define('ENABLE_THEME_ADDON', true);
 define('FFMPEG_PATH', '');
 define('ALLOW_INSECURE_LOCALHOST', false);
 define('DEV_MODE', true);
