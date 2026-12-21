@@ -40,6 +40,7 @@ $requiredConfigConstants = [
     'ALLOWED_EMAIL', 'ALLOWED_GOOGLE_SUB', 'PHOTOS_BASE_DIR', 'SESSION_NAME',
     'SESSION_TTL_SECONDS', 'ENABLE_VIEW_RESIZE', 'VIEW_MAX_DIMENSION',
     'THUMB_MAX_DIMENSION', 'ALLOWED_EXTENSIONS', 'ALLOWED_VIDEO_EXTENSIONS',
+    'ALLOWED_DOCUMENT_EXTENSIONS',
     'FFMPEG_PATH', 'ALLOW_INSECURE_LOCALHOST', 'DEV_MODE', 'OAUTH_TTL_SECONDS',
     'MAX_DECODE_PIXELS',
 ];
@@ -221,17 +222,17 @@ function requireAuth(bool $binaryEndpoint = false): void
 /** @return array<string> */
 function allExtensions(): array
 {
-    return array_merge(ALLOWED_EXTENSIONS, ALLOWED_VIDEO_EXTENSIONS, ['txt', 'md', 'markdown']);
+    return array_merge(ALLOWED_EXTENSIONS, ALLOWED_VIDEO_EXTENSIONS, ALLOWED_DOCUMENT_EXTENSIONS);
 }
 
 function isTextDocument(string $path): bool
 {
-    return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['txt', 'md', 'markdown'], true);
+    return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ALLOWED_DOCUMENT_EXTENSIONS, true);
 }
 
 function isMarkdownDocument(string $path): bool
 {
-    return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['md', 'markdown'], true);
+    return strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'md';
 }
 
 /**
@@ -294,7 +295,7 @@ function detectMime(string $realPath): ?string
         'gif' => ['image/gif'], 'webp' => ['image/webp'], 'avif' => ['image/avif'],
         'mp4', 'm4v' => ['video/mp4', 'video/x-m4v'],
         'mov' => ['video/quicktime', 'video/mp4'], 'webm' => ['video/webm'],
-        'txt' => ['text/plain'], 'md', 'markdown' => ['text/markdown', 'text/plain', 'text/x-markdown'],
+        'txt' => ['text/plain'], 'md' => ['text/markdown', 'text/plain', 'text/x-markdown'],
         default => [],
     };
     if ($allowed === []) return null;
@@ -1716,7 +1717,7 @@ function renderExplorerView(string $relDir, array $contents): void
 <?php endforeach; ?>
 <?php foreach ($documents as $document):
     $extension = strtolower(pathinfo($document['name'], PATHINFO_EXTENSION));
-    $badge = $extension === 'markdown' ? 'MD' : strtoupper($extension); ?>
+    $badge = strtoupper($extension); ?>
     <a class="folder-item document-item" href="<?= e(url(['action' => 'read', 'path' => $document['rel']])) ?>" aria-label="Read <?= e($document['name']) ?>">
       <span class="document-icon" aria-hidden="true"><span><?= e($badge) ?></span></span>
       <span class="folder-item-name"><?= e($document['name']) ?></span>

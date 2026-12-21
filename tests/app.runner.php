@@ -24,7 +24,7 @@ require __DIR__ . '/Support/bootstrap.php';
 const EXPECT = [
     'image_ext'           => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'],
     'video_ext'           => ['mp4', 'm4v', 'mov', 'webm'],
-    'document_ext'        => ['txt', 'md', 'markdown'],
+    'document_ext'        => ['txt', 'md'],
     'topbar_px'           => 56,
     'folderbar_px'        => 52,
     'topbar_landscape'    => 44,
@@ -251,17 +251,23 @@ ok('png maps to image/png only', (bool) preg_match("/'png' => \['image\/png'\]/"
 ok('the MIME must appear in the allow-list', (bool) preg_match('/in_array\(\$mime, \$allowed, true\)/', $module));
 ok('unsupported types return null', (bool) preg_match('/default => \[\],/', $module));
 ok('Markdown MIME detection accepts common plain-text signatures',
-    (bool) preg_match("/'md', 'markdown' => \['text\/markdown', 'text\/plain', 'text\/x-markdown'\]/", $module));
+    (bool) preg_match("/'md' => \['text\/markdown', 'text\/plain', 'text\/x-markdown'\]/", $module));
 
 /* ------------------------------------------------------------------ */
 group('Text and Markdown documents');
 ok('document extensions are included in the safe path allow-list',
-    str_contains($module, "['txt', 'md', 'markdown']"));
+    str_contains($module, 'array_merge(ALLOWED_EXTENSIONS, ALLOWED_VIDEO_EXTENSIONS, ALLOWED_DOCUMENT_EXTENSIONS)'));
 ok('Markdown is classified by its extension',
-    (bool) preg_match("/\['md', 'markdown'\]/", $module));
+    str_contains($module, "strtolower(pathinfo(\$path, PATHINFO_EXTENSION)) === 'md'"));
+ok('the example config allows only txt and md documents',
+    (bool) preg_match("/define\('ALLOWED_DOCUMENT_EXTENSIONS',\s*\['txt', 'md'\]\);/", $configExample));
 $r = request('browse');
 ok('text documents appear as reader tiles in the folder view',
     str_contains($r['body'], 'class="folder-item document-item"') && str_contains($r['body'], 'guide.md'));
+ok('unsupported markdown aliases do not appear in the folder view',
+    !str_contains($r['body'], 'legacy.markdown'));
+$r = request('read', ['path' => 'legacy.markdown']);
+ok('unsupported markdown aliases cannot be opened', $r['status'] === 404);
 $r = request('read', ['path' => 'guide.md']);
 ok('Markdown reader renders headings', $r['status'] === 200 && str_contains($r['body'], '<h1>Viewer document</h1>'));
 ok('Markdown reader escapes raw HTML',

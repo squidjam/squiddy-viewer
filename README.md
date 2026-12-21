@@ -453,6 +453,7 @@ unconfigured the login card shows a "Setup required" note and `?action=login` re
 | `MAX_DECODE_PIXELS` | `40000000` | Refuse to decode images above this pixel count (40 MP) to bound GD memory |
 | `ALLOWED_EXTENSIONS` | `['jpg','jpeg','png','gif','webp','avif']` | Photo extensions, lowercase, no dots |
 | `ALLOWED_VIDEO_EXTENSIONS` | `['mp4','m4v','mov','webm']` | Video extensions opened in the overlay player |
+| `ALLOWED_DOCUMENT_EXTENSIONS` | `['txt','md']` | Text and Markdown documents; `.txt` is shown as plain text and `.md` as Markdown |
 | `FFMPEG_PATH` | `''` | Absolute path to ffmpeg, or `''` to try `ffmpeg` on `PATH` |
 
 ### 5.4 Session and transport
@@ -465,9 +466,9 @@ unconfigured the login card shows a "Setup required" note and `?action=login` re
 | `ALLOW_INSECURE_LOCALHOST` | `false` | Development escape hatch. Only honoured for a request from `127.0.0.1` or `::1`. **Never enable in production** |
 | `DEV_MODE` | `false` | Enables loopback-only mock authentication and mock photos for development. **Must remain false in production** |
 
-Extending the extension list is safe — `detectMime()` maps each extension to an explicit MIME
-allow-list, so adding an extension without adding a matching MIME entry simply refuses the
-file. It fails closed, not open.
+Document types use their own allowlist: only `.txt` and `.md` are enabled by default; `.markdown`
+and `.svg` are not accepted. Markdown output escapes raw HTML. Media extensions are separately
+checked against `detectMime()`'s explicit MIME allowlist, so an unsupported extension is refused.
 
 ---
 

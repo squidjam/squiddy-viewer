@@ -34,3 +34,4 @@ define('MAX_DECODE_PIXELS',    40000000);
 define('FFMPEG_PATH',          '');
 define('ALLOWED_EXTENSIONS',       ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif']);
 define('ALLOWED_VIDEO_EXTENSIONS', ['mp4', 'm4v', 'mov', 'webm']);
+define('ALLOWED_DOCUMENT_EXTENSIONS', ['txt', 'md']);
