@@ -39,8 +39,12 @@ const EXPECT = [
 ];
 
 $module = (string) file_get_contents(app_source());
+$deployModule = (string) file_get_contents(dirname(__DIR__) . '/deploy/htdocs/jesselicious.com/photos/index.php');
 $configExample = (string) file_get_contents(dirname(__DIR__) . '/config.example.php');
 $styles = (string) file_get_contents(dirname(app_source()) . '/styles.css');
+$themeAddonStyles = (string) file_get_contents(dirname(__DIR__) . '/addons/themes/themes.css');
+$themeAddonScript = (string) file_get_contents(dirname(__DIR__) . '/addons/themes/themes.js');
+$buildScript = (string) file_get_contents(dirname(__DIR__) . '/build.php');
 $root   = viewer_test_root();
 $files  = $root . '/files';
 
@@ -177,10 +181,16 @@ ok('authorization request requests openid email profile',
 ok('authorization request forces account selection', (bool) preg_match("/'prompt'\s*=>\s*'select_account'/", $module));
 ok('state is generated from 32 random bytes', (bool) preg_match('/oauth_state\'\]\s*=\s*bin2hex\(random_bytes\(32\)\)/', $module));
 ok('state is compared with hash_equals', (bool) preg_match('/hash_equals\(\$expectedState, \$givenState\)/', $module));
+$oauthStateUnset = strpos($module, "unset(\$_SESSION['oauth_state']");
+$oauthStateCompared = strpos($module, 'hash_equals($expectedState, $givenState)');
 ok('state is unset before comparison, so it is single-use',
-    (bool) preg_match('/unset\(\$_SESSION\[\'oauth_state\'\]/', $module)
-    && (bool) preg_match('/unset\(\$_SESSION\[\'oauth_state\'\][\s\S]{0,500}if \(!is_string\(\$expectedState\)/', $module));
+    $oauthStateUnset !== false && $oauthStateCompared !== false && $oauthStateUnset < $oauthStateCompared);
 ok('the transaction has an age limit', (bool) preg_match('/oauth_started.*?<\s*time\(\)\s*-\s*OAUTH_TTL_SECONDS/s', $module));
+ok('expired OAuth transactions are not reported as a wrong account in both entrypoints',
+    str_contains($module, "renderMessagePage(403, 'Sign-in expired'")
+    && !str_contains($module, "denyLogin('expired or missing OAuth transaction')")
+    && str_contains($deployModule, "renderMessagePage(403, 'Sign-in expired'")
+    && !str_contains($deployModule, "denyLogin('expired or missing OAuth transaction')"));
 ok('an ID-token nonce is requested', (bool) preg_match("/'nonce'\s*=>/", $module));
 ok('the nonce is verified', (bool) preg_match('/hash_equals\(\$oauthNonce/', $module));
 ok('PKCE challenge is S256', (bool) preg_match("/'code_challenge_method'\s*=>\s*'S256'/", $module));
@@ -188,6 +198,31 @@ ok('PKCE verifier is sent on exchange', (bool) preg_match("/'code_verifier'\s*=>
 ok('token exchange verifies the TLS peer', str_contains($module, 'CURLOPT_SSL_VERIFYPEER => true'));
 ok('token exchange has a bounded timeout', (bool) preg_match('/CURLOPT_TIMEOUT\s*=>\s*10/', $module));
 ok('id_token is verified locally using Google JWK', str_contains($module, 'verifyGoogleIdTokenLocally'));
+$rsaHelpersStart = strpos($module, 'function encodeAsn1Length');
+$rsaVerifierStart = $rsaHelpersStart === false ? false : strpos($module, '/**', $rsaHelpersStart);
+$deployRsaHelpersStart = strpos($deployModule, 'function encodeAsn1Length');
+$deployRsaVerifierStart = $deployRsaHelpersStart === false ? false : strpos($deployModule, '/**', $deployRsaHelpersStart);
+ok('both entrypoints contain the corrected RSA JWK ASN.1 helper',
+    $rsaHelpersStart !== false && $rsaVerifierStart !== false
+    && $deployRsaHelpersStart !== false && $deployRsaVerifierStart !== false);
+if ($rsaHelpersStart !== false && $rsaVerifierStart !== false
+    && $deployRsaHelpersStart !== false && $deployRsaVerifierStart !== false) {
+    $rsaHelpers = substr($module, $rsaHelpersStart, $rsaVerifierStart - $rsaHelpersStart);
+    $deployRsaHelpers = substr($deployModule, $deployRsaHelpersStart, $deployRsaVerifierStart - $deployRsaHelpersStart);
+    same('RSA JWK helper stays synchronized between both entrypoints',
+        str_replace(["\r\n", "\r"], "\n", $rsaHelpers),
+        str_replace(["\r\n", "\r"], "\n", $deployRsaHelpers));
+    eval($rsaHelpers);
+    $syntheticModulus = chr(0x80) . str_repeat(chr(0), 254) . chr(1);
+    $syntheticExponent = chr(1) . chr(0) . chr(1);
+    $publicKey = openssl_pkey_get_public(rsaPublicKeyPemFromJwk($syntheticModulus, $syntheticExponent));
+    $publicKeyDetails = $publicKey === false ? false : openssl_pkey_get_details($publicKey);
+    ok('RSA JWK encoder accepts a 2048-bit key with long-form ASN.1 lengths',
+        is_array($publicKeyDetails) && ($publicKeyDetails['bits'] ?? 0) === 2048);
+    ok('RSA JWK encoder rejects empty key parameters', rsaPublicKeyPemFromJwk('', $syntheticExponent) === false);
+}
+ok('deploy entrypoint no longer exposes temporary OAuth diagnostics',
+    !preg_match('/authDiagnostic|auth-diagnostics|Diagnostic details|Diagnostic reference|X-PhotoVault-Diagnostic/', $deployModule));
 ok('audience is checked against the client id', (bool) preg_match('/claims\[\'aud\'\]/', $module));
 ok('issuer is checked', (bool) preg_match('/claims\[\'iss\'\]/', $module));
 ok('expiry is checked', (bool) preg_match('/claims\[\'exp\'\]/', $module));
@@ -523,6 +558,64 @@ ok('theme switch is present beside the logout control', str_contains($module, 'i
 ok('saved theme is restored before the stylesheet loads',
     strpos($module, "localStorage.getItem('squiddy-viewer-theme')") < strpos($module, '<link rel="stylesheet"'));
 ok('theme changes are persisted to localStorage', str_contains($module, 'localStorage.setItem(themePreferenceKey, selectedTheme)'));
+ok('the search icon is tinted from the theme palette', str_contains($module, 'class="drawer-search-wrap"') && str_contains($styles, '.drawer-search-wrap::before') && str_contains($styles, 'background: var(--muted)'));
+
+/* ------------------------------------------------------------------ */
+group('Theme palette');
+$themeTokens = [
+    '--native-scheme', '--surface', '--elevated', '--hairline', '--media-surface', '--hover',
+    '--toolbar-surface', '--accent', '--accent-light', '--accent-contrast', '--accent-tint', '--accent-border',
+    '--text', '--muted', '--button-bg', '--button-text', '--button-hover', '--overlay-surface',
+    '--overlay-surface-soft', '--overlay-surface-strong', '--overlay-text', '--overlay-muted', '--overlay-label',
+    '--overlay-hover', '--overlay-hover-soft', '--overlay-border', '--overlay-outline', '--overlay-track',
+    '--overlay-buffered', '--overlay-progress', '--overlay-shadow', '--overlay-scrim', '--overlay-gradient',
+];
+$defaultPalette = preg_match('/^:root\s*\{([^}]*)\}/m', $styles, $defaultMatch) === 1 ? $defaultMatch[1] : '';
+$lightPalette = preg_match('/^:root\[data-theme="light"\]\s*\{([^}]*)\}/m', $styles, $lightMatch) === 1 ? $lightMatch[1] : '';
+$allDefaultTokensDefined = $defaultPalette !== '';
+foreach ($themeTokens as $token) {
+    $allDefaultTokensDefined = $allDefaultTokensDefined && str_contains($defaultPalette, $token . ':');
+}
+ok('all documented theme tokens have default values', $allDefaultTokensDefined);
+ok('light mode updates native controls and core palette values',
+    str_contains($lightPalette, '--native-scheme: light;')
+    && str_contains($lightPalette, '--surface:')
+    && str_contains($lightPalette, '--text:')
+    && str_contains($lightPalette, '--button-bg:'));
+$componentStyles = substr($styles, strpos($styles, '/* ---- Reset & Base ---- */') ?: 0);
+$literalColorPattern = '/(?:\b(?:color|background(?:-color)?|border(?:-color)?|outline(?:-color)?|box-shadow|text-shadow|accent-color)\s*:[^;]*)(?:#[0-9a-f]{3,8}\b|rgba?\()/i';
+ok('component color declarations use palette tokens instead of hard-coded colors',
+    preg_match($literalColorPattern, $componentStyles) !== 1);
+ok('built-in configuration leaves the optional palette add-on disabled',
+    str_contains($configExample, "define('ENABLE_THEME_ADDON',    false)"));
+ok('theme add-on loads only when enabled and both files exist',
+    str_contains($module, "defined('ENABLE_THEME_ADDON') && ENABLE_THEME_ADDON === true")
+    && str_contains($module, "is_file(\$themeAddonDirectory . DIRECTORY_SEPARATOR . 'themes.css')")
+    && str_contains($module, "is_file(\$themeAddonDirectory . DIRECTORY_SEPARATOR . 'themes.js')"));
+$missingThemeAssets = request('browse');
+ok('enabled setting with missing theme files quietly omits picker and asset requests',
+    $missingThemeAssets['status'] === 200
+    && !str_contains($missingThemeAssets['body'], 'id="themeSelect"')
+    && !str_contains($missingThemeAssets['body'], 'addons/themes/'));
+ok('palette is restored before the optional theme stylesheet is loaded',
+    strpos($module, "localStorage.getItem('squiddy-viewer-palette')")
+        < strpos($module, 'href="addons/themes/themes.css"'));
+ok('theme picker offers all twelve optional palettes',
+    str_contains($module, 'function renderThemeSelector(): void')
+    && str_contains($module, '<option value="frutiger-kawaii">Frutiger Kawaii</option>')
+    && str_contains($module, '<option value="vaporwave">Vaporwave</option>'));
+ok('add-on CSS contains palette visuals and honors reduced motion',
+    str_contains($themeAddonStyles, '[data-palette="glass"]')
+    && str_contains($themeAddonStyles, '[data-palette="frutiger-aero"]')
+    && str_contains($themeAddonStyles, 'prefers-reduced-motion: no-preference'));
+ok('Classic keeps core component visuals untouched when add-on is installed',
+    str_contains($themeAddonStyles, ':root[data-palette]:not([data-palette="classic"]) body')
+    && str_contains($themeAddonStyles, ':root[data-palette]:not([data-palette="classic"]) .folder-card'));
+ok('add-on saves palette preferences in localStorage',
+    str_contains($themeAddonScript, "localStorage.setItem('squiddy-viewer-palette', selected)"));
+ok('theme add-on has an explicit package build mode',
+    str_contains($buildScript, "'--themes-addon'")
+    && str_contains($buildScript, "'addons' . DIRECTORY_SEPARATOR . 'themes'"));
 
 /* ------------------------------------------------------------------ */
 group('Slideshow fallback');

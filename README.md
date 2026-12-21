@@ -358,8 +358,8 @@ below. When using a file manager or FTP client, enable display and upload of hid
 
 ### 4.5 Distributable package layout and configuration
 
-The build script copies only tracked application inputs into this structure. Run `php build.php`
-from the repository root whenever you want a fresh package:
+The default build copies the core application inputs into this structure. Run `php build.php` from
+the repository root whenever you want a fresh package:
 
 ```text
 dist/
@@ -406,12 +406,31 @@ control. The app verifies that the file is readable, defines every required sett
 to a readable media directory; it returns a generic HTTP 500 and logs a server-side message if
 the config is missing or invalid.
 
-`build.php` does not include photos, secrets, the ignored local `deploy/` directory, or tests. It
-copies the tracked Apache templates from `packaging/`, and overwrites the generated `index.php`,
-`styles.css`, `config.example.php`, and `.htaccess` files when run again, while leaving other files
-in `dist/` (including a private `config.php` and any archive) untouched. `/dist/` is Git-ignored.
+`build.php` does not include photos, secrets, the ignored local `deploy/` directory, or tests. The
+default build copies the core app only; the optional theme package has its own explicit build mode
+described below. It copies the tracked Apache templates from `packaging/`, and overwrites generated
+files when run again, while leaving other files in `dist/` (including a private `config.php` and any
+archive) untouched. `/dist/` is Git-ignored.
 If the private config lives somewhere other than beside `htdocs/`, configure the trusted PHP/web
 server environment variable `SQUIDDY_VIEWER_CONFIG` with its absolute path.
+
+### 4.6 Optional themes add-on
+
+The normal viewer package has only the built-in Classic appearance and dark/light mode. Theme
+presets are a separate add-on and are not copied by `php build.php`. To install them, build and
+upload the optional package:
+
+```bash
+php build.php --themes-addon
+# Upload dist/themes-addon/htdocs/addons/themes/ to the matching path under your web root.
+```
+
+Then set `ENABLE_THEME_ADDON` to `true` in the private `config.php`. The picker and requests for
+the add-on assets appear only when that setting is enabled and both files are present and readable.
+The selection is saved in browser `localStorage`. To uninstall, set the flag to `false` and delete
+the public `addons/themes/` directory; if the flag is true but an asset is missing, the viewer falls
+back to Classic without requesting it. The optional styles and script are public static files and
+contain no secrets.
 
 ---
 
@@ -465,6 +484,7 @@ unconfigured the login card shows a "Setup required" note and `?action=login` re
 | `OAUTH_TTL_SECONDS` | `600` | How long an unfinished sign-in attempt stays valid |
 | `ALLOW_INSECURE_LOCALHOST` | `false` | Development escape hatch. Only honoured for a request from `127.0.0.1` or `::1`. **Never enable in production** |
 | `DEV_MODE` | `false` | Enables loopback-only mock authentication and mock photos for development. **Must remain false in production** |
+| `ENABLE_THEME_ADDON` | `false` | Loads the optional palette picker only when its CSS and JavaScript files are installed under `htdocs/addons/themes/` |
 
 Document types use their own allowlist: only `.txt` and `.md` are enabled by default; `.markdown`
 and `.svg` are not accepted. Markdown output escapes raw HTML. Media extensions are separately
@@ -1597,12 +1617,16 @@ service worker or disk cache can still serve old markup.
 squiddy-viewer/
 ├── index.php              # application entry point; loads external config.php
 ├── styles.css             # application stylesheet
+├── addons/themes/          # optional theme add-on source; not in the default package
+│   ├── themes.css
+│   └── themes.js
 ├── config.example.php     # safe template copied to private config.php
 ├── build.php              # generates dist/ from application inputs
 ├── packaging/             # tracked templates copied into the distribution
-│   └── htdocs/
-│       ├── .htaccess       # document-root rules
-│       └── files/.htaccess # denies direct access to an in-web-root archive
+│   ├── htdocs/
+│   │   ├── .htaccess       # document-root rules
+│   │   └── files/.htaccess # denies direct access to an in-web-root archive
+│   └── themes-addon.README.md # install steps copied into the optional add-on package
 ├── SPEC.md                # the specification this was built against
 ├── README.md              # this document
 ├── .gitignore             # ignores local config and cache artefacts
@@ -1620,9 +1644,12 @@ squiddy-viewer/
             └── viewer-test-config.php
 ```
 
-Run `php build.php` to generate the ignored `dist/` package. It contains `config.example.php`,
+Run `php build.php` to generate the ignored core `dist/` package. It contains `config.example.php`,
 `htdocs/index.php`, `htdocs/styles.css`, and both `.htaccess` files at their documented locations.
 The `htdocs/files/` folder is created but no private credentials or personal media are included.
+Run `php build.php --themes-addon` separately to generate `dist/themes-addon/`; this does not add
+theme files to the core package. Upload the add-on's `htdocs/addons/themes/` folder only when
+`ENABLE_THEME_ADDON` is enabled in the private config.
 
 ### Contributing
 

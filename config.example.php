@@ -25,6 +25,7 @@ define('SESSION_TTL_SECONDS',   86400);
 define('OAUTH_TTL_SECONDS',     600);
 define('ALLOW_INSECURE_LOCALHOST', false);   // never enable in production
 define('DEV_MODE',              false);      // true only for local loopback development
+define('ENABLE_THEME_ADDON',    false);      // true only after installing the optional themes add-on
 
 // --- Media handling --------------------------------------------------------
 define('ENABLE_VIEW_RESIZE',   true);
