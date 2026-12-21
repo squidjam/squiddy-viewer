@@ -1,12 +1,13 @@
 # squiddy-viewer
 
-A single-file, authenticated photo and video viewer for a personal photo archive.
+A lightweight, authenticated photo and video viewer for a personal photo archive.
 
-Everything lives in one PHP file. There is no Composer, no framework, no build step and no
-database. You drop the file on a web server, point it at a folder of photos that sits outside
-the web root, and get a dark-room viewing experience: a full-viewport slider for the current
-folder, a filmstrip drawer, a subfolder ribbon, byte-exact original downloads, Google sign-in
-restricted to one account, and a QuickTime-style overlay player for video.
+The application logic lives in one PHP entry point, with a separate stylesheet and private
+external configuration. There is no Composer, framework, or database. Run the optional PHP build
+script to create a clean `dist/` package, then point it at a photo archive outside the public web
+root. The viewer provides a folder-first grid of subfolders and media, a switchable full-viewport
+slider, a filmstrip drawer, byte-exact original downloads, Google sign-in restricted to one
+account, and a QuickTime-style overlay player for video.
 
 ---
 
@@ -42,7 +43,7 @@ restricted to one account, and a QuickTime-style overlay player for video.
 
 | Capability | Detail |
 | --- | --- |
-| Browse folders | Naturally sorted (`photo2` before `photo10`), hidden files and dot-directories excluded |
+| Browse folders | Folder-first grid of subfolders and media; naturally sorted (`photo2` before `photo10`), hidden files and dot-directories excluded |
 | View photos | Full-viewport slider, `object-fit: contain`, no cropping, no page scrollbars |
 | View video | Poster frame in the slider, click to open a QuickTime-style overlay with full controls |
 | Download | Always the untouched, full-resolution original — never a resized copy |
@@ -54,7 +55,8 @@ restricted to one account, and a QuickTime-style overlay player for video.
 | Rotate | Rotate the current image 90° clockwise, with an optional lock to preserve orientation across slides |
 | Thumbnail drawer | Search, filter by type (images/videos), sort by name/date/size, and adjust thumbnail size |
 
-The whole application is `index.php`. Nothing else needs to be deployed.
+Deploy `index.php` and `styles.css` together. Keep the private `config.php` and media archive
+outside the public web root.
 
 ---
 
@@ -63,9 +65,10 @@ The whole application is `index.php`. Nothing else needs to be deployed.
 ### 2.1 Login screen
 
 A centred dark card with a Google sign-in button. Shown for any request that is not
-authenticated and not a binary asset route. If the configuration block still contains the
+authenticated and not a binary asset route. If the external `config.php` still contains
 placeholder values, the card additionally shows a "Setup required" note, and `?action=login`
-refuses with HTTP 500 rather than sending you to Google with a fake client ID.
+refuses with HTTP 500 rather than sending you to Google with a fake client ID. A missing or
+invalid config file fails closed with a generic HTTP 500 response.
 
 ### 2.2 Message screen
 
@@ -76,7 +79,7 @@ plain-language explanation and, where one makes sense, a single button back to a
 
 ### 2.3 Explorer
 
-Three stacked regions:
+The explorer opens in **folder view**. Use the topbar view switch to move between the folder contents and the **slider view**.
 
 **Topbar — 56 px (44 px in phone landscape).** Left to right:
 
@@ -84,19 +87,24 @@ Three stacked regions:
 - Parent button (`..`) — disabled at the root (`opacity: 0.35; pointer-events: none`).
 - Breadcrumbs — truncated with an ellipsis on narrow screens, with Root and the current folder
   always remaining clickable.
-- Centre — active filename (ellipsised, full name in `title`), and a metadata line carrying
-  `3 / 24 • 4032×3024 • 4.2 MB` plus the modified date. Below 480 px the details collapse into
-  a `ⓘ` popover so the bar never wraps.
-- Right — grid toggle (`G`), a high-contrast Download pill, and the logout button. Below
+- Centre — current folder and item counts in folder view; active filename (ellipsised, full name
+  in `title`) and metadata such as `3 / 24 • 4032×3024 • 4.2 MB` in slider view. Below 480 px
+  the slider details collapse into a `ⓘ` popover so the bar never wraps.
+- Right — folder/slider view switch, thumbnail drawer button (`G`), a high-contrast Download
+  pill, and the logout button. Below
   480 px the Download label drops to icon-only.
 
-**Subfolder ribbon — 52 px (40 px in phone landscape).** A horizontally scrollable row of
+**Folder view (default).** A scrollable responsive grid shows subfolders and thumbnail cards for
+the current folder's images and videos. Selecting a folder opens it; selecting a media card opens
+that item in the slider.
+
+**Subfolder ribbon — 52 px (40 px in phone landscape).** Visible in slider view as a horizontally scrollable row of
 folder chips, each showing a folder icon, the name and a count of visible entries inside. When
 the current folder has no subfolders the whole bar collapses to zero height so the photograph
 gets those pixels back.
 
-**Stage.** The slider itself, sized `calc(100dvh - topbar - folderbar)`, filled with the
-current folder's photos and videos.
+**Slider view.** The slider fills `calc(100dvh - topbar - folderbar)` with the current folder's
+photos and videos. The view switch returns to the folder grid without changing the current folder.
 
 ### 2.4 Thumbnail drawer
 
@@ -156,20 +164,21 @@ HTTP request
 
 The file is organised in numbered sections so the flow above is readable top to bottom:
 
-| Section | Contents |
+| Area | Contents |
 | --- | --- |
-| 1 | Configuration block — the only part you edit |
-| 2 | Security headers, HTTPS guard, session initialisation |
-| 3 | Helper functions |
-| 4 | Action router |
-| 5 | Views (head, login, message, explorer) |
+| Startup | Loads and validates private `config.php`, then applies security headers, HTTPS guard and session initialisation |
+| Helpers | Path resolution, media handling, OAuth verification, response helpers |
+| Router | Dispatches browse, OAuth, logout and authenticated media actions |
+| Views | Login, message and explorer renderers |
 
 ### 3.1 Design decisions worth knowing
 
-**One file, deliberately.** No Composer, no autoloader, no `vendor/`. Copying one file is the
-entire deployment. The consequence is that helpers are functions and views are renderers
-rather than classes — chosen for legibility in a single scroll, not for testability of the
-PHP itself (see [Tests](#15-tests)).
+**One PHP entry point, deliberately.** There is no Composer, autoloader or `vendor/` directory.
+The application logic is in `index.php`; `styles.css` is a separate static asset, and private
+settings are loaded from `config.php` outside the public web root. The repository's
+`config.example.php` is a safe template, not the live config. Helpers are functions and views are
+renderers rather than classes — chosen for legibility in a single scroll, not for testability of
+the PHP itself (see [Tests](#16-tests)).
 
 **Photos live outside the web root.** The application is the only thing the web server can
 serve. Images are never reachable by URL; they are reachable only through `index.php`, which
@@ -188,32 +197,38 @@ inline SVG, the slider is a web component, the video player is a custom element.
 
 ## 4. Directory layout and deployment
 
-### 4.1 Required layout
+### 4.1 Package and installed layout
 
 ```text
-parent_folder/
-└── photos/
-    ├── files/                 <-- PHOTO_ROOT: outside the web root, never served directly
-    │   ├── 2025-Trips/
-    │   │   ├── Barcelona/
-    │   │   │   ├── IMG_001.jpg
-    │   │   │   └── IMG_002.webp
-    │   │   └── cover.png
-    │   └── family_portrait.jpg
-    └── viewer/                <-- web server DocumentRoot
-        └── index.php          <-- the only application file
+dist/
+├── config.example.php         # safe template only; copy to private config.php
+└── htdocs/                    # upload as the web server DocumentRoot
+    ├── index.php
+    └── styles.css
 ```
 
-The application resolves the photo directory as `realpath(__DIR__ . '/../files')`, so the
-sibling relationship is not a suggestion — it is hard-coded. If `files/` is missing or not a
-directory, `PHOTOS_BASE_DIR` resolves to the empty string and every browse request shows
-"Photo folder not found" (HTTP 500).
+The recommended installed host layout is:
+
+```text
+site-root/                     # outside the public web root
+├── config.php                 # private settings; never commit or serve
+├── private-photos/            # archive; never served as static files
+└── htdocs/                    # DocumentRoot
+    ├── index.php
+    └── styles.css
+```
+
+By default, the app loads `config.php` from the directory immediately above the one containing
+`index.php` (beside `htdocs/`). Set `PHOTOS_BASE_DIR` in that config to the archive's absolute
+filesystem path; it can point anywhere PHP is allowed to read. If the host keeps config in a
+different private location, set the server-side `SQUIDDY_VIEWER_CONFIG` environment variable to
+its absolute path. Never derive that setting from a request parameter.
 
 ### 4.2 Web server configuration
 
-The document root must be `photos/viewer/`, not `photos/`. If you point the server at
-`photos/`, the entire archive becomes downloadable without authentication and the application
-provides no protection at all.
+The document root must be the package's `htdocs/` directory, not the directory containing the
+private archive. The archive is served only through authenticated PHP endpoints; placing it under
+the DocumentRoot could expose original files directly and bypass the application.
 
 **Nginx:**
 
@@ -222,7 +237,7 @@ server {
     listen 443 ssl http2;
     server_name photos.example.com;
 
-    root /srv/photos/viewer;
+    root /srv/photos/htdocs;
     index index.php;
 
     location / {
@@ -251,12 +266,12 @@ server {
 ```apache
 <VirtualHost *:443>
     ServerName photos.example.com
-    DocumentRoot /srv/photos/viewer
+    DocumentRoot /srv/photos/htdocs
     SSLEngine on
     SSLCertificateFile      /etc/letsencrypt/live/photos.example.com/fullchain.pem
     SSLCertificateKeyFile   /etc/letsencrypt/live/photos.example.com/privkey.pem
 
-    <Directory /srv/photos/viewer>
+    <Directory /srv/photos/htdocs>
         AllowOverride None
         Require all granted
     </Directory>
@@ -286,33 +301,79 @@ php -m | grep -E 'curl|fileinfo|json|session|gd|exif'
 php -l index.php
 ```
 
-### 4.4 Installation
+### 4.4 Build and install
 
 ```bash
-# 1. Create the layout
-mkdir -p /srv/photos/viewer /srv/photos/files
-cp index.php /srv/photos/viewer/index.php
+# 1. From the repository root, generate the distributable package
+php build.php
+php -l dist/htdocs/index.php
 
-# 2. Add photos (folders inside files/ become browsable folders)
-cp -r ~/Pictures/2025-Trips /srv/photos/files/
+# 2. On the host, create a private config/media location and public web root
+mkdir -p /srv/squiddy-viewer/htdocs /srv/squiddy-viewer/private-photos
+cp -R dist/htdocs/. /srv/squiddy-viewer/htdocs/
+cp dist/config.example.php /srv/squiddy-viewer/config.php
 
-# 3. Permissions: PHP must be able to read files/, and nothing else
-chown -R www-data:www-data /srv/photos/files
-find /srv/photos/files -type d -exec chmod 755 {} \;
-find /srv/photos/files -type f -exec chmod 644 {} \;
+# 3. Copy the archive to the private location; grant the PHP process read access
+cp -R /path/to/your/photo-archive/. /srv/squiddy-viewer/private-photos/
 
-# 4. Edit the CONFIGURATION block at the top of index.php, then verify
-php -l /srv/photos/viewer/index.php
+# 4. Edit config.php: OAuth values, allowed account, and the absolute media path
+php -l /srv/squiddy-viewer/htdocs/index.php
 ```
 
-Then open `https://your-domain/` and sign in.
+Set the host's DocumentRoot to `/srv/squiddy-viewer/htdocs`, terminate HTTPS at a trusted web
+server/proxy, and open `https://your-domain/` to sign in. Use permissions that let the PHP process
+read `config.php` and the archive without making either readable by unrelated users. Configure
+`PHOTOS_BASE_DIR` as `/srv/squiddy-viewer/private-photos` (or the archive's actual absolute path).
+Do not upload photos to `htdocs/`.
+
+### 4.5 Distributable package layout and configuration
+
+The build script copies only tracked application inputs into this structure. Run `php build.php`
+from the repository root whenever you want a fresh package:
+
+```text
+dist/
+├── config.example.php       # safe template; placeholders only
+└── htdocs/                  # upload this directory as the site's document root
+    ├── index.php
+    └── styles.css
+```
+
+Do **not** put a real photo archive in `htdocs/files/`. `htdocs/` is publicly served; a server
+rule that blocks direct requests is easy to omit, may not be supported by every host, and should
+not be the archive's primary protection. Keep the actual archive outside the document root,
+under a separate path readable by PHP. A secure host layout would look like:
+
+```text
+site-root/                    # not publicly served
+├── config.php                # private settings; never commit or expose
+├── files/                    # private archive; never served as static files
+└── htdocs/                   # the web server's document root
+    ├── index.php
+    └── styles.css
+```
+
+The generated `config.example.php` contains placeholders, not credentials. Copy it to
+`config.php` beside `htdocs/` and configure the OAuth client, allowed Google account, and
+`PHOTOS_BASE_DIR`. Keep the actual `config.php` outside the public web root and out of version
+control. The app verifies that the file is readable, defines every required setting, and points
+to a readable media directory; it returns a generic HTTP 500 and logs a server-side message if
+the config is missing or invalid.
+
+`build.php` does not include photos, secrets, the ignored local `deploy/` directory, or tests. It
+overwrites the generated `index.php`, `styles.css`, and `config.example.php` when run again, while
+leaving other files in `dist/` (including a private `config.php`) untouched. `/dist/` is Git-ignored.
+If the private config lives somewhere other than beside `htdocs/`, configure the trusted PHP/web
+server environment variable `SQUIDDY_VIEWER_CONFIG` with its absolute path.
 
 ---
 
 ## 5. Configuration reference
 
-Every tunable sits in the `CONFIGURATION` block at the top of `index.php`. Nothing below the
-block needs editing.
+Deployment settings are defined in a private `config.php`, copied from `config.example.php` and
+loaded by `index.php` before the application starts. Keep the example's placeholders out of
+production and never place the real config in the public web root. See
+[Build and install](#44-build-and-install) for package and hosting steps.
 
 ### 5.1 Version
 
@@ -338,7 +399,7 @@ unconfigured the login card shows a "Setup required" note and `?action=login` re
 
 | Constant | Default | Meaning |
 | --- | --- | --- |
-| `PHOTOS_BASE_DIR` | `realpath(__DIR__ . '/../files') ?: ''` | Absolute path to the archive. Do not hard-code it; the `__DIR__` form survives moves |
+| `PHOTOS_BASE_DIR` | `realpath('/absolute/path/to/private/photos') ?: ''` | Absolute filesystem path to the archive, outside the public DocumentRoot |
 | `ENABLE_VIEW_RESIZE` | `true` | Serve viewport-sized copies for display. Downloads are never affected |
 | `VIEW_MAX_DIMENSION` | `2048` | Longest edge of a generated view image |
 | `THUMB_MAX_DIMENSION` | `480` | Longest edge of drawer thumbnails |
@@ -355,6 +416,7 @@ unconfigured the login card shows a "Setup required" note and `?action=login` re
 | `SESSION_TTL_SECONDS` | `86400` | Idle **and** absolute lifetime (24 h). Both are enforced |
 | `OAUTH_TTL_SECONDS` | `600` | How long an unfinished sign-in attempt stays valid |
 | `ALLOW_INSECURE_LOCALHOST` | `false` | Development escape hatch. Only honoured for a request from `127.0.0.1` or `::1`. **Never enable in production** |
+| `DEV_MODE` | `false` | Enables loopback-only mock authentication and mock photos for development. **Must remain false in production** |
 
 Extending the extension list is safe — `detectMime()` maps each extension to an explicit MIME
 allow-list, so adding an extension without adding a matching MIME entry simply refuses the
@@ -1182,103 +1244,67 @@ upgrading or choose a different host.
 
 ### 17.2 Directory structure on shared hosting
 
-Shared hosting typically places your website files under `public_html/` or `www/`. The key
-requirement is that the photo archive (`files/`) sits **outside** the web root, while `index.php`
-lives **inside** it.
+Generate the package locally from the repository root with `php build.php`. Upload the contents
+of `dist/htdocs/` to the host's configured DocumentRoot, and put the real config and photo archive
+outside that public directory. A typical `public_html` layout is:
 
 ```text
 /home/yourusername/
-├── photos/                    <-- outside the web root; NOT directly accessible via URL
-│   └── files/                 <-- your photo archive
-│       ├── 2025-Trips/
-│       │   ├── Barcelona/
-│       │   │   ├── IMG_001.jpg
-│       │   │   └── IMG_002.webp
-│       │   └── cover.png
-│       └── family_portrait.jpg
-└── public_html/               <-- web root (DocumentRoot)
-    └── viewer/                <-- application directory
-        └── index.php          <-- the only file you deploy
+├── config.php                 # private; copied from dist/config.example.php
+├── private-photos/            # private archive; never upload under public_html
+└── public_html/               # DocumentRoot; upload dist/htdocs/ contents here
+    ├── index.php
+    └── styles.css
 ```
 
-**Step-by-step:**
+If the host lets you set the DocumentRoot, `htdocs/` can be used directly, with `config.php`
+beside it. If you install the app in a subdirectory such as `public_html/viewer/`, configure the
+server-side `SQUIDDY_VIEWER_CONFIG` variable to point to a config file outside the web root;
+otherwise the default adjacent config path may resolve inside the public tree.
+
+### 17.3 Building and configuring the package
+
+Run the builder locally, then copy the generated static app files and safe config template:
 
 ```bash
-# 1. Create the archive directory OUTSIDE the web root
-mkdir -p ~/photos/files
-
-# 2. Create the application directory INSIDE the web root
-mkdir -p ~/public_html/viewer
-
-# 3. Copy index.php to the application directory
-cp index.php ~/public_html/viewer/index.php
-
-# 4. Copy your photos to the archive
-cp -r ~/Pictures/2025-Trips ~/photos/files/
-cp ~/Pictures/family_portrait.jpg ~/photos/files/
+php build.php
+mkdir -p ~/public_html ~/private-photos
+cp -R dist/htdocs/. ~/public_html/
+cp dist/config.example.php ~/config.php
 ```
 
-### 17.3 Configuring index.php
+Edit `~/config.php` using your host's file manager or editor. Set the Google OAuth client ID and
+secret, exact redirect URI, `ALLOWED_EMAIL`, and `PHOTOS_BASE_DIR` to the archive's absolute
+filesystem path (for example `/home/yourusername/private-photos`). Keep `DEV_MODE` and
+`ALLOW_INSECURE_LOCALHOST` set to `false`; leave optional settings at their defaults unless you
+have a specific reason to change them. Copy your personal photos to `~/private-photos/` using the
+host's secure file manager, SFTP, or SSH.
 
-Edit the CONFIGURATION block at the top of `~/public_html/viewer/index.php`:
+Set file permissions so the PHP process can read the config and archive, but unrelated users
+cannot; do not make the config world-readable or the archive world-writable. If the archive is
+not at the default path shown in your `config.php`, update `PHOTOS_BASE_DIR`; it is not inferred
+from the app's public URL or folder name.
 
-```php
-// Google OAuth credentials (from Google Cloud console)
-define('GOOGLE_CLIENT_ID',     'YOUR_CLIENT_ID.apps.googleusercontent.com');
-define('GOOGLE_CLIENT_SECRET', 'YOUR_CLIENT_SECRET');
-define('GOOGLE_REDIRECT_URI',  'https://your-domain.com/viewer/index.php?action=oauth_callback');
+The OAuth redirect URI is based on the app's actual URL. For an app served at the domain root it
+will resemble `https://your-domain.com/index.php?action=oauth_callback`; under `/viewer/` it will
+resemble `https://your-domain.com/viewer/index.php?action=oauth_callback`. Register the exact
+value in Google Cloud and in the private config.
 
-// The only email allowed to sign in
-define('ALLOWED_EMAIL',        'your.personal.email@gmail.com');
-
-// Archive location — adjust if your layout differs
-define('PHOTOS_BASE_DIR',      realpath(__DIR__ . '/../../../photos/files') ?: '');
-
-// Session settings (usually fine as defaults)
-define('SESSION_NAME',          '__Host-PhotoVaultSess');
-define('SESSION_TTL_SECONDS',   86400);
-define('OAUTH_TTL_SECONDS',     600);
-define('ALLOW_INSECURE_LOCALHOST', false);
-
-// Media handling
-define('ENABLE_VIEW_RESIZE',   true);
-define('VIEW_MAX_DIMENSION',   2048);
-define('THUMB_MAX_DIMENSION',  480);
-define('MAX_DECODE_PIXELS',    40000000);
-define('FFMPEG_PATH',          '');
-define('ALLOWED_EXTENSIONS',       ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif']);
-define('ALLOWED_VIDEO_EXTENSIONS', ['mp4', 'm4v', 'mov', 'webm']);
-```
-
-**Important notes for shared hosting:**
-
-- **`PHOTOS_BASE_DIR`** — The `__DIR__` path depends on your directory structure. In the example
-  above, `index.php` is at `~/public_html/viewer/index.php` and `files/` is at
-  `~/photos/files/`, so the relative path is `__DIR__ . '/../../../photos/files'`. Adjust the
-  number of `../` to match your layout. Test with:
-  ```bash
-  php -r 'var_dump(realpath("/home/yourusername/public_html/viewer/../../../photos/files"));'
-  ```
-  It should print the absolute path to `files/`, not `false`.
-
-- **`GOOGLE_REDIRECT_URI`** — Must include `/viewer/` in the path if that's where `index.php`
-  lives. It must match exactly what you enter in the Google Cloud console.
-
-- **`FFMPEG_PATH`** — Most shared hosts don't have ffmpeg. Leave it empty; the application will
-  capture video posters in the browser instead. If your host does have ffmpeg, find it with
-  `which ffmpeg` and set the full path.
+Most shared hosts do not provide an `ffmpeg` binary. Leave `FFMPEG_PATH` empty unless the host
+confirms it is available; the browser can capture video poster frames instead.
 
 ### 17.4 Setting up Google OAuth
 
 Follow the steps in [Section 8](#8-google-oauth-setup) above. The critical detail for shared
-hosting is the **Authorized redirect URI** in the Google Cloud console:
+hosting is that the **Authorized redirect URI** in the Google Cloud console and `config.php` must
+match exactly. For example, if the app is installed under `/viewer/`:
 
 ```
 https://your-domain.com/viewer/index.php?action=oauth_callback
 ```
 
-Make sure the `/viewer/` path segment is included. A mismatch here is the most common cause of
-login failures.
+Use the path that matches where the host actually serves `index.php`; a mismatch is a common cause
+of login failures.
 
 ### 17.5 Enabling HTTPS
 
@@ -1304,94 +1330,43 @@ You should see `HTTP/2 200` (or similar) and security headers.
 
 ### 17.6 Securing the photo archive
 
-The `files/` directory is outside the web root, so it's not directly accessible via URL. Verify:
+The archive must be stored outside the web server's DocumentRoot. Do not rely on URL tricks,
+`.htaccess`, or a hidden folder name to protect personal media. Verify the actual filesystem
+location of `PHOTOS_BASE_DIR` in the private config and confirm that it is not inside the public
+web tree. The application serves media only through its authenticated PHP routes.
 
-```bash
-# This should return 404 or 403, never the image
-curl -I https://your-domain.com/../photos/files/family_portrait.jpg
-```
+### 17.7 Web-server and PHP configuration
 
-If your host allows `.htaccess` files, add an extra layer of protection by creating
-`~/photos/.htaccess`:
+Use the hosting control panel to enable HTTPS and disable directory listings, following the host's
+documentation. The app requires no rewrite rules or upload limits. Do not use a blanket rule that
+denies access to every file except `index.php`: the public `styles.css` asset must also be
+accessible for the interface to render correctly.
 
-```apache
-# Deny all direct access to the photo archive
-Deny from all
-```
-
-### 17.7 PHP configuration on shared hosting
-
-Most shared hosts don't let you edit `php.ini` directly, but you can often set values via
-`.htaccess` or a `php.ini` file in the application directory.
-
-**Create `~/public_html/viewer/.htaccess`:**
-
-```apache
-# Ensure PHP runs as CGI/FastCGI
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteBase /viewer/
-    
-    # Force HTTPS
-    RewriteCond %{HTTPS} off
-    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-</IfModule>
-
-# PHP settings (if allowed by host)
-<IfModule mod_php.c>
-    php_value memory_limit 256M
-    php_value max_execution_time 60
-    php_value upload_max_filesize 1M
-    php_value post_max_size 1M
-</IfModule>
-
-# Prevent directory listing
-Options -Indexes
-
-# Block access to everything except index.php
-<FilesMatch "^(?!index\.php$).*">
-    Order allow,deny
-    Deny from all
-</FilesMatch>
-```
-
-**Alternative: `php.ini` in the viewer directory** (if your host supports it):
-
-```ini
-memory_limit = 256M
-max_execution_time = 60
-upload_max_filesize = 1M
-post_max_size = 1M
-```
+If the host allows PHP settings, use its documented method to provide adequate memory for image
+processing. Avoid copying generic `php_value` directives into `.htaccess` without confirming
+support; on PHP-FPM/FastCGI they may cause HTTP 500 errors. Set `SQUIDDY_VIEWER_CONFIG` through the
+host's environment-variable facility if the app's config file is not in its default private
+location; never put the real config in the public web root.
 
 ### 17.8 File permissions
 
-Set correct permissions so PHP can read the photos but the files are not world-writable:
-
-```bash
-# Set ownership (if you have sudo access; otherwise skip)
-sudo chown -R yourusername:yourusername ~/photos/files
-
-# Directories: readable and executable
-find ~/photos/files -type d -exec chmod 755 {} \;
-
-# Files: readable, not writable by others
-find ~/photos/files -type f -exec chmod 644 {} \;
-
-# Application file: readable by PHP
-chmod 644 ~/public_html/viewer/index.php
-```
+Use the least-permissive ownership and permissions supported by the host. The PHP process must
+be able to read `config.php` and the archive, but other hosting accounts should not; the archive
+must not be writable by the web process unless the host requires it. Do not make private files
+world-writable. The public `index.php` and `styles.css` should be readable by the web server, and
+the private config should remain outside the DocumentRoot with restricted read permissions.
 
 ### 17.9 Testing the deployment
 
 1. **Syntax check:**
    ```bash
-   php -l ~/public_html/viewer/index.php
+   php -l ~/public_html/index.php
    ```
    Should output `No syntax errors detected`.
 
 2. **Open the application:**
-   Navigate to `https://your-domain.com/viewer/` in your browser.
+   Navigate to the app's public URL, for example `https://your-domain.com/` if
+   `public_html/` is the DocumentRoot.
 
 3. **Verify login:**
    - You should see the login screen with a Google sign-in button.
@@ -1404,19 +1379,21 @@ chmod 644 ~/public_html/viewer/index.php
    - Try navigating to a parent folder and into subfolders.
 
 5. **Verify security:**
-   - Open an incognito window and try accessing `https://your-domain.com/viewer/?action=stream&path=family_portrait.jpg` — you should see a login prompt, not the image.
-   - Try `https://your-domain.com/viewer/?action=browse&dir=../public_html` — you should see a 404 error.
+   - In a private browser window, request the app's `?action=stream&path=family_portrait.jpg` route while logged out; it must not return the image.
+   - Try the app's `?action=browse&dir=..` route; path traversal must be rejected.
+   - Confirm there is no public URL that serves files from the private archive or `config.php`.
 
 ### 17.10 Adding new photos
 
-To add new photos, simply copy them to the `files/` directory:
+To add new photos, copy them to the private directory configured as `PHOTOS_BASE_DIR` (for
+example, `~/private-photos/`):
 
 ```bash
 # Add a new folder
-cp -r ~/Pictures/2026-Events ~/photos/files/
+cp -r ~/Pictures/2026-Events ~/private-photos/
 
 # Add individual files
-cp ~/Pictures/new_photo.jpg ~/photos/files/
+cp ~/Pictures/new_photo.jpg ~/private-photos/
 ```
 
 The application picks up new files immediately — no cache clearing or restart needed. The resize
@@ -1424,24 +1401,20 @@ cache is generated on first view.
 
 ### 17.11 Updating the application
 
-To update to a new version:
+To update to a new version, build a fresh package locally from the project root and upload both
+public application files (`index.php` and `styles.css`) from `dist/htdocs/`:
 
 ```bash
-# Backup the current file
-cp ~/public_html/viewer/index.php ~/public_html/viewer/index.php.bak
-
-# Copy the new file
-cp index.php ~/public_html/viewer/index.php
+php build.php
 
 # Verify syntax
-php -l ~/public_html/viewer/index.php
-
-# If there are new configuration constants, copy your values from the backup
-# (The CONFIGURATION block is at the top of the file)
+php -l ~/public_html/index.php
 ```
 
-Always check the CONFIGURATION block of the new version — new constants may have been added with
-defaults that you want to customize.
+Back up the current public files before replacing them. Keep the real `config.php` and photo
+archive in place; never overwrite the private config with the template or put it in the public
+directory. Review `config.example.php` for newly added settings and migrate only intentional
+customizations.
 
 ### 17.12 Shared hosting limitations to be aware of
 
@@ -1464,9 +1437,9 @@ local development only, set `ALLOW_INSECURE_LOCALHOST` to `true` and browse from
 `http://127.0.0.1/` — a request from any other address is still refused.
 
 **"Photo folder not found" (500).**
-`realpath(__DIR__ . '/../files')` returned `''`. The `files/` directory must exist as a sibling
-of the directory holding `index.php`. Check with
-`php -r 'var_dump(realpath("/srv/photos/viewer/../files"));'`.
+Check that `PHOTOS_BASE_DIR` in the private `config.php` is the absolute path to an existing,
+readable directory outside the web root. The archive path is configured independently of the
+public app location; it is not automatically expected beside `index.php`.
 
 **Sign-in fails with `redirect_uri_mismatch`.**
 The URI in the Google console must match `GOOGLE_REDIRECT_URI` exactly — scheme, host, path
@@ -1520,9 +1493,10 @@ service worker or disk cache can still serve old markup.
 
 - [ ] `php -l index.php` passes on the target host
 - [ ] `php -m` shows `curl`, `fileinfo`, `json`, `session`
-- [ ] DocumentRoot is `photos/viewer/`, and `files/` sits outside it
-- [ ] `curl -I https://your-domain/files/family_portrait.jpg` returns 404 or 403 — never the image
-- [ ] The configuration block holds real credentials and a real `ALLOWED_EMAIL`
+- [ ] DocumentRoot is `htdocs/`; `config.php` and the archive are outside it
+- [ ] A direct request to a photo's filesystem path cannot retrieve it
+- [ ] The private `config.php` has valid OAuth values, `ALLOWED_EMAIL`, and `PHOTOS_BASE_DIR`
+- [ ] `DEV_MODE` is `false`; no mock data or development authentication is enabled
 - [ ] The redirect URI matches the Google console entry exactly
 - [ ] HTTPS works and the redirect from HTTP is in place
 - [ ] `ALLOW_INSECURE_LOCALHOST` is `false`
@@ -1557,8 +1531,10 @@ service worker or disk cache can still serve old markup.
 
 ```text
 squiddy-viewer/
-├── index.php              # the application (single file, v0.2.0)
-├── config.example.php     # configuration block with placeholders only
+├── index.php              # application entry point; loads external config.php
+├── styles.css             # application stylesheet
+├── config.example.php     # safe template copied to private config.php
+├── build.php              # generates dist/ from application inputs
 ├── SPEC.md                # the specification this was built against
 ├── README.md              # this document
 ├── .gitignore             # ignores local config and cache artefacts
@@ -1572,20 +1548,23 @@ squiddy-viewer/
     └── fixtures/
         └── root/
             ├── viewer/    # index.php is copied here for each run
-            └── files/     # adversarial fixture tree
+            ├── files/     # adversarial fixture tree
+            └── viewer-test-config.php
 ```
 
-The application file is `index.php` — a single deployable file. Copy it to your web server's
-DocumentRoot and configure the constants at the top.
+Run `php build.php` to generate the ignored `dist/` package. It contains only `config.example.php`
+and `htdocs/index.php` plus `htdocs/styles.css`; it never includes private credentials or personal
+media.
 
 ### Contributing
 
-1. Edit `index.php`.
+1. Edit `index.php`, `styles.css`, or `config.example.php` as appropriate.
 2. `php -l index.php` — a syntax error takes the whole site down.
 3. `php tests/app.runner.php` — the suite is fast and requires no infrastructure.
-4. If you change a documented value, update `EXPECT` in the test runner *and* the relevant
+4. Run `php build.php` and inspect `dist/` before distributing a package.
+5. If you change a documented value, update `EXPECT` in the test runner *and* the relevant
    table in this README. A drift between the two is the most common source of confusion here.
-5. Keep it one file. Helper functions and view renderers, not classes and not extra includes.
+6. Keep application logic in the single entry point; configuration and static assets remain separate.
 
 ---
 

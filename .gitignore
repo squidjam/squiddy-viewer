@@ -8,3 +8,5 @@ config.php
 mock_photos/
 phpstan-baseline.neon
 tests/fixtures/root/viewer/
+/deploy/
+/dist/

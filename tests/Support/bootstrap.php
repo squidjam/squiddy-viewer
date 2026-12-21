@@ -86,7 +86,13 @@ function viewer_test_start_session(bool $authenticated): void
  * @param array<string,mixed>  $cookies $_COOKIE contents
  * @return array{status:int,body:string,sentinel:?string}
  */
-function run_app(array $server = [], array $get = [], array $post = [], array $cookies = []): array
+function run_app(
+    array $server = [],
+    array $get = [],
+    array $post = [],
+    array $cookies = [],
+    ?string $configPath = null
+): array
 {
     $root   = viewer_test_root();
     $module = app_source();
@@ -94,6 +100,16 @@ function run_app(array $server = [], array $get = [], array $post = [], array $c
     if (!is_dir($viewer) && !@mkdir($viewer, 0777, true) && !is_dir($viewer)) {
         fwrite(STDERR, "cannot create $viewer\n");
         exit(2);
+    }
+    $mockPhotos = $viewer . '/mock_photos';
+    if (!is_dir($mockPhotos)) {
+        @mkdir($mockPhotos, 0777, true);
+    }
+    foreach (['guide.md', 'notes.txt'] as $document) {
+        $fixture = $root . '/files/' . $document;
+        if (is_file($fixture)) {
+            @copy($fixture, $mockPhotos . '/' . $document);
+        }
     }
     $copy = $viewer . '/index.php';
     if (!is_file($copy) || filesize($copy) !== filesize($module) || filemtime($copy) !== filemtime($module)) {
@@ -137,6 +153,7 @@ function run_app(array $server = [], array $get = [], array $post = [], array $c
     $env = [
         'VIEWER_APP' => $module,
         'VIEWER_TEST_ROOT' => $root,
+        'SQUIDDY_VIEWER_CONFIG' => $configPath ?? ($root . '/viewer-test-config.php'),
         'VIEWER_TEST_ACTION' => $action ?? '',
         'VIEWER_TEST_AUTHENTICATED' => $authenticated ? '1' : '0',
         'VIEWER_TEST_SERVER' => json_encode($_SERVER),
