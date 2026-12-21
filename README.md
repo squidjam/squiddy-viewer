@@ -3,10 +3,12 @@
 A lightweight, authenticated photo and video viewer for a personal photo archive.
 
 The application logic lives in one PHP entry point, with a separate stylesheet and private
-external configuration. There is no Composer, framework, or database. Run the optional PHP build
-script to create a clean `dist/` package, then point it at a photo archive outside the public web
-root. The viewer provides a folder-first grid of subfolders and media, a switchable full-viewport
-slider, a filmstrip drawer, byte-exact original downloads, Google sign-in restricted to one
+external configuration. There is no Composer, framework, or database. Run the PHP build script to
+create a `dist/` package with both Apache protection files and an empty `htdocs/files/` folder.
+Point it at a photo archive outside the public web root when possible; an Apache-protected folder
+inside the web root is available for hosts that require it. The viewer provides a folder-first grid
+of subfolders and media, a switchable full-viewport slider, a filmstrip drawer, byte-exact original
+downloads, Google sign-in restricted to one
 account, and a QuickTime-style overlay player for video.
 
 ---
@@ -55,8 +57,9 @@ account, and a QuickTime-style overlay player for video.
 | Rotate | Rotate the current image 90° clockwise, with an optional lock to preserve orientation across slides |
 | Thumbnail drawer | Search, filter by type (images/videos), sort by name/date/size, and adjust thumbnail size |
 
-Deploy `index.php` and `styles.css` together. Keep the private `config.php` and media archive
-outside the public web root.
+Deploy `index.php` and `styles.css` together. Keep the private `config.php` and, when possible,
+the media archive outside the public web root. For hosts that only provide public storage, use the
+Apache-protected `files/` fallback described below and verify its direct-access denial.
 
 ---
 
@@ -180,10 +183,10 @@ settings are loaded from `config.php` outside the public web root. The repositor
 renderers rather than classes — chosen for legibility in a single scroll, not for testability of
 the PHP itself (see [Tests](#16-tests)).
 
-**Photos live outside the web root.** The application is the only thing the web server can
-serve. Images are never reachable by URL; they are reachable only through `index.php`, which
-means the session check happens before a single byte leaves the disk. This is the single most
-important architectural property of the project.
+**Recommended: keep photos outside the web root.** The archive is then not addressable by the web
+server at all, and images are reachable only through authenticated `index.php` endpoints. If a
+shared host requires the archive under `htdocs/files/`, the package includes an Apache `.htaccess`
+there to deny direct requests; use that fallback only after verifying the host enforces it.
 
 **The asset divergence is real and intentional.** Because of the point above, there is no
 `<img src="../files/pic.jpg">` anywhere. Every image is
@@ -203,8 +206,11 @@ inline SVG, the slider is a web component, the video player is a custom element.
 dist/
 ├── config.example.php         # safe template only; copy to private config.php
 └── htdocs/                    # upload as the web server DocumentRoot
+    ├── .htaccess              # directory listing and hidden-file protections
     ├── index.php
-    └── styles.css
+    ├── styles.css
+    └── files/                 # empty archive location; optional Apache-protected fallback
+        └── .htaccess          # denies direct HTTP access to this folder and its contents
 ```
 
 The recommended installed host layout is:
@@ -214,21 +220,32 @@ site-root/                     # outside the public web root
 ├── config.php                 # private settings; never commit or serve
 ├── private-photos/            # archive; never served as static files
 └── htdocs/                    # DocumentRoot
+    ├── .htaccess
     ├── index.php
-    └── styles.css
+    ├── styles.css
+    └── files/
+        └── .htaccess
 ```
 
 By default, the app loads `config.php` from the directory immediately above the one containing
 `index.php` (beside `htdocs/`). Set `PHOTOS_BASE_DIR` in that config to the archive's absolute
-filesystem path; it can point anywhere PHP is allowed to read. If the host keeps config in a
-different private location, set the server-side `SQUIDDY_VIEWER_CONFIG` environment variable to
-its absolute path. Never derive that setting from a request parameter.
+filesystem path; it can point anywhere PHP is allowed to read. For example, with `config.php`
+beside `htdocs/`, use `realpath(__DIR__ . '/private-photos') ?: ''` for the recommended private
+archive. If you must store photos under the document root, use
+`realpath(__DIR__ . '/htdocs/files') ?: ''` and follow the Apache requirements in the next section.
+If the host keeps config in a different private location, set the server-side
+`SQUIDDY_VIEWER_CONFIG` environment variable to its absolute path. Never derive that setting from
+a request parameter.
 
 ### 4.2 Web server configuration
 
-The document root must be the package's `htdocs/` directory, not the directory containing the
-private archive. The archive is served only through authenticated PHP endpoints; placing it under
-the DocumentRoot could expose original files directly and bypass the application.
+Set the DocumentRoot to the package's `htdocs/` directory, not the directory containing the
+private archive. The private archive is served only through authenticated PHP endpoints. If you
+cannot keep it outside the web root, store it in `htdocs/files/`, upload both packaged `.htaccess`
+files, and verify a direct media URL returns `403` while the authenticated viewer still works.
+Apache must allow the required overrides (`Options`, `Indexes`, `FileInfo`, and `AuthConfig`); `.htaccess` is
+ignored by Nginx and other servers unless they are configured separately. The `files/.htaccess`
+rule is inherited by nested folders, so do not add deeper `.htaccess` files that override it.
 
 **Nginx:**
 
@@ -239,6 +256,10 @@ server {
 
     root /srv/photos/htdocs;
     index index.php;
+    autoindex off;
+
+    # Required if the archive is stored inside the public document root.
+    location ^~ /files/ { deny all; }
 
     location / {
         try_files $uri $uri/ /index.php?$query_string;
@@ -261,7 +282,9 @@ server {
 }
 ```
 
-**Apache** (`.htaccess` is not required, but if you add one, keep it inside `viewer/`):
+**Apache:** the package provides `htdocs/.htaccess` and `htdocs/files/.htaccess`. Keep the first
+beside `index.php`; keep the second inside the `files/` directory. Enable overrides for the
+document root so Apache reads both files:
 
 ```apache
 <VirtualHost *:443>
@@ -272,16 +295,20 @@ server {
     SSLCertificateKeyFile   /etc/letsencrypt/live/photos.example.com/privkey.pem
 
     <Directory /srv/photos/htdocs>
-        AllowOverride None
+        AllowOverride All
         Require all granted
     </Directory>
 
-    # Defence in depth: even a misconfigured DocumentRoot cannot serve the archive.
+    # Optional defence in depth when the archive is stored outside htdocs/.
     <Directory /srv/photos/files>
         Require all denied
     </Directory>
 </VirtualHost>
 ```
+
+Nginx ignores `.htaccess`; use a server-level `location ^~ /files/ { deny all; }` rule when the
+archive is under the document root. For any server, test a direct media URL before placing personal
+files there.
 
 ### 4.3 PHP requirements
 
@@ -310,6 +337,7 @@ php -l dist/htdocs/index.php
 
 # 2. On the host, create a private config/media location and public web root
 mkdir -p /srv/squiddy-viewer/htdocs /srv/squiddy-viewer/private-photos
+# Copy the entire htdocs tree, including hidden .htaccess files and the files/ directory.
 cp -R dist/htdocs/. /srv/squiddy-viewer/htdocs/
 cp dist/config.example.php /srv/squiddy-viewer/config.php
 
@@ -324,7 +352,9 @@ Set the host's DocumentRoot to `/srv/squiddy-viewer/htdocs`, terminate HTTPS at 
 server/proxy, and open `https://your-domain/` to sign in. Use permissions that let the PHP process
 read `config.php` and the archive without making either readable by unrelated users. Configure
 `PHOTOS_BASE_DIR` as `/srv/squiddy-viewer/private-photos` (or the archive's actual absolute path).
-Do not upload photos to `htdocs/`.
+Do not upload photos under `htdocs/` unless you must use the Apache-protected fallback described
+below. When using a file manager or FTP client, enable display and upload of hidden files so both
+`.htaccess` files are transferred.
 
 ### 4.5 Distributable package layout and configuration
 
@@ -335,23 +365,39 @@ from the repository root whenever you want a fresh package:
 dist/
 ├── config.example.php       # safe template; placeholders only
 └── htdocs/                  # upload this directory as the site's document root
+    ├── .htaccess            # in the document root, beside index.php
     ├── index.php
-    └── styles.css
+    ├── styles.css
+    └── files/               # created by the build; no photo archive is bundled
+        └── .htaccess        # inside files/, denies direct browser access
 ```
 
-Do **not** put a real photo archive in `htdocs/files/`. `htdocs/` is publicly served; a server
-rule that blocks direct requests is easy to omit, may not be supported by every host, and should
-not be the archive's primary protection. Keep the actual archive outside the document root,
-under a separate path readable by PHP. A secure host layout would look like:
+The recommended choice is a real photo archive outside `htdocs/`, in a separate path readable by
+PHP. The generated `htdocs/files/` directory is empty except for its protection file; it exists
+for the alternate shared-hosting layout below and does not contain any personal media by default.
+The `files/.htaccess` rule prevents direct HTTP access only when Apache honors `.htaccess` and the
+host permits the required overrides. This is weaker than keeping the archive outside the web root.
+A secure host layout would look like:
 
 ```text
 site-root/                    # not publicly served
 ├── config.php                # private settings; never commit or expose
 ├── files/                    # private archive; never served as static files
 └── htdocs/                   # the web server's document root
+    ├── .htaccess
     ├── index.php
-    └── styles.css
+    ├── styles.css
+    └── files/
+        └── .htaccess
 ```
+
+If the host only provides storage under the public directory, you may instead place the archive in
+`htdocs/files/`. Set `PHOTOS_BASE_DIR` in the private config to its absolute filesystem path, for
+example `/home/yourusername/public_html/files`. Upload the two files at exactly these paths:
+`public_html/.htaccess` (beside `index.php`) and `public_html/files/.htaccess` (inside the archive
+folder). Apache applies the nested rule to its subfolders; do not copy it into every folder. Make
+sure your FTP client shows/uploads dotfiles, then test a direct photo URL and confirm it returns
+`403` before placing your archive there. PHP can still read and stream the files through the app.
 
 The generated `config.example.php` contains placeholders, not credentials. Copy it to
 `config.php` beside `htdocs/` and configure the OAuth client, allowed Google account, and
@@ -361,8 +407,9 @@ to a readable media directory; it returns a generic HTTP 500 and logs a server-s
 the config is missing or invalid.
 
 `build.php` does not include photos, secrets, the ignored local `deploy/` directory, or tests. It
-overwrites the generated `index.php`, `styles.css`, and `config.example.php` when run again, while
-leaving other files in `dist/` (including a private `config.php`) untouched. `/dist/` is Git-ignored.
+copies the tracked Apache templates from `packaging/`, and overwrites the generated `index.php`,
+`styles.css`, `config.example.php`, and `.htaccess` files when run again, while leaving other files
+in `dist/` (including a private `config.php` and any archive) untouched. `/dist/` is Git-ignored.
 If the private config lives somewhere other than beside `htdocs/`, configure the trusted PHP/web
 server environment variable `SQUIDDY_VIEWER_CONFIG` with its absolute path.
 
@@ -399,7 +446,7 @@ unconfigured the login card shows a "Setup required" note and `?action=login` re
 
 | Constant | Default | Meaning |
 | --- | --- | --- |
-| `PHOTOS_BASE_DIR` | `realpath('/absolute/path/to/private/photos') ?: ''` | Absolute filesystem path to the archive, outside the public DocumentRoot |
+| `PHOTOS_BASE_DIR` | `realpath('/absolute/path/to/private/photos') ?: ''` | Absolute filesystem path to the archive; outside the DocumentRoot is preferred |
 | `ENABLE_VIEW_RESIZE` | `true` | Serve viewport-sized copies for display. Downloads are never affected |
 | `VIEW_MAX_DIMENSION` | `2048` | Longest edge of a generated view image |
 | `THUMB_MAX_DIMENSION` | `480` | Longest edge of drawer thumbnails |
@@ -1244,18 +1291,27 @@ upgrading or choose a different host.
 
 ### 17.2 Directory structure on shared hosting
 
-Generate the package locally from the repository root with `php build.php`. Upload the contents
-of `dist/htdocs/` to the host's configured DocumentRoot, and put the real config and photo archive
-outside that public directory. A typical `public_html` layout is:
+Generate the package locally from the repository root with `php build.php`. Upload the full contents
+of `dist/htdocs/` to the host's configured DocumentRoot, including hidden `.htaccess` files. Keep
+the real config and, when possible, the photo archive outside that public directory. A typical
+`public_html` layout is:
 
 ```text
 /home/yourusername/
 ├── config.php                 # private; copied from dist/config.example.php
 ├── private-photos/            # private archive; never upload under public_html
-└── public_html/               # DocumentRoot; upload dist/htdocs/ contents here
+└── public_html/               # DocumentRoot; upload all of dist/htdocs/ here
+    ├── .htaccess              # copied from dist/htdocs/.htaccess
     ├── index.php
-    └── styles.css
+    ├── styles.css
+    └── files/
+        └── .htaccess          # copied from dist/htdocs/files/.htaccess
 ```
+
+In this preferred layout, put photos in `private-photos/` and set `PHOTOS_BASE_DIR` to its absolute
+path. The generated `public_html/files/` contains only `.htaccess`, ready as an alternate archive
+location if your host cannot provide private storage. Use it only when Apache honors the rules;
+verify a direct URL to a photo returns `403` before uploading personal files.
 
 If the host lets you set the DocumentRoot, `htdocs/` can be used directly, with `config.php`
 beside it. If you install the app in a subdirectory such as `public_html/viewer/`, configure the
@@ -1264,18 +1320,22 @@ otherwise the default adjacent config path may resolve inside the public tree.
 
 ### 17.3 Building and configuring the package
 
-Run the builder locally, then copy the generated static app files and safe config template:
+Run the builder locally, then copy the generated app files (including both hidden Apache rules)
+and safe config template:
 
 ```bash
 php build.php
-mkdir -p ~/public_html ~/private-photos
+mkdir -p ~/public_html ~/public_html/files ~/private-photos
 cp -R dist/htdocs/. ~/public_html/
 cp dist/config.example.php ~/config.php
 ```
 
 Edit `~/config.php` using your host's file manager or editor. Set the Google OAuth client ID and
 secret, exact redirect URI, `ALLOWED_EMAIL`, and `PHOTOS_BASE_DIR` to the archive's absolute
-filesystem path (for example `/home/yourusername/private-photos`). Keep `DEV_MODE` and
+filesystem path (for example `/home/yourusername/private-photos`). If the host only allows media
+inside the public tree, use `/home/yourusername/public_html/files` only after confirming Apache
+enforces `public_html/.htaccess` and `public_html/files/.htaccess`; direct photo URLs must return
+`403`. Keep `DEV_MODE` and
 `ALLOW_INSECURE_LOCALHOST` set to `false`; leave optional settings at their defaults unless you
 have a specific reason to change them. Copy your personal photos to `~/private-photos/` using the
 host's secure file manager, SFTP, or SSH.
@@ -1330,10 +1390,12 @@ You should see `HTTP/2 200` (or similar) and security headers.
 
 ### 17.6 Securing the photo archive
 
-The archive must be stored outside the web server's DocumentRoot. Do not rely on URL tricks,
-`.htaccess`, or a hidden folder name to protect personal media. Verify the actual filesystem
-location of `PHOTOS_BASE_DIR` in the private config and confirm that it is not inside the public
-web tree. The application serves media only through its authenticated PHP routes.
+The recommended archive location is outside the web server's DocumentRoot. Do not rely on a hidden
+folder name or an unverified server rule. If the host forces the archive under the public tree,
+place it in `htdocs/files/`, upload the package's two `.htaccess` files, and verify direct media
+URLs return `403` on the live Apache host. Confirm the absolute `PHOTOS_BASE_DIR` in the private
+config points to the chosen archive location. The application serves media through authenticated
+PHP routes; the nested Apache rule must block direct static requests.
 
 ### 17.7 Web-server and PHP configuration
 
@@ -1438,8 +1500,9 @@ local development only, set `ALLOW_INSECURE_LOCALHOST` to `true` and browse from
 
 **"Photo folder not found" (500).**
 Check that `PHOTOS_BASE_DIR` in the private `config.php` is the absolute path to an existing,
-readable directory outside the web root. The archive path is configured independently of the
-public app location; it is not automatically expected beside `index.php`.
+readable directory. The archive path is configured independently of the public app location; it is
+not automatically inferred from `index.php`. If it points to `htdocs/files/`, also confirm Apache
+is enforcing `htdocs/files/.htaccess` before trusting the in-web-root archive location.
 
 **Sign-in fails with `redirect_uri_mismatch`.**
 The URI in the Google console must match `GOOGLE_REDIRECT_URI` exactly — scheme, host, path
@@ -1493,8 +1556,8 @@ service worker or disk cache can still serve old markup.
 
 - [ ] `php -l index.php` passes on the target host
 - [ ] `php -m` shows `curl`, `fileinfo`, `json`, `session`
-- [ ] DocumentRoot is `htdocs/`; `config.php` and the archive are outside it
-- [ ] A direct request to a photo's filesystem path cannot retrieve it
+- [ ] DocumentRoot is `htdocs/`; `config.php` and (preferably) the archive are outside it
+- [ ] Both `.htaccess` files were uploaded; if using `htdocs/files/`, a direct photo URL returns `403`
 - [ ] The private `config.php` has valid OAuth values, `ALLOWED_EMAIL`, and `PHOTOS_BASE_DIR`
 - [ ] `DEV_MODE` is `false`; no mock data or development authentication is enabled
 - [ ] The redirect URI matches the Google console entry exactly
@@ -1535,6 +1598,10 @@ squiddy-viewer/
 ├── styles.css             # application stylesheet
 ├── config.example.php     # safe template copied to private config.php
 ├── build.php              # generates dist/ from application inputs
+├── packaging/             # tracked templates copied into the distribution
+│   └── htdocs/
+│       ├── .htaccess       # document-root rules
+│       └── files/.htaccess # denies direct access to an in-web-root archive
 ├── SPEC.md                # the specification this was built against
 ├── README.md              # this document
 ├── .gitignore             # ignores local config and cache artefacts
@@ -1552,9 +1619,9 @@ squiddy-viewer/
             └── viewer-test-config.php
 ```
 
-Run `php build.php` to generate the ignored `dist/` package. It contains only `config.example.php`
-and `htdocs/index.php` plus `htdocs/styles.css`; it never includes private credentials or personal
-media.
+Run `php build.php` to generate the ignored `dist/` package. It contains `config.example.php`,
+`htdocs/index.php`, `htdocs/styles.css`, and both `.htaccess` files at their documented locations.
+The `htdocs/files/` folder is created but no private credentials or personal media are included.
 
 ### Contributing
 
