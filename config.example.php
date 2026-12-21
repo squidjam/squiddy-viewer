@@ -2,10 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Copy the CONFIGURATION block from the top of index.php, fill in your values,
- * and keep this file *outside* version control. index.php is the deployable
- * artefact and its config block is what actually runs; this file exists only as
- * a reference sheet so you can see every tunable in one place.
+ * Copy this file to config.php, fill in your values, and keep config.php
+ * outside the public web root. The viewer loads it from beside htdocs/ unless
+ * SQUIDDY_VIEWER_CONFIG points to another private config file.
  */
 
 // --- Google OAuth 2.0 (required) -------------------------------------------
@@ -18,13 +17,14 @@ define('ALLOWED_EMAIL',        'your.personal.email@gmail.com');
 define('ALLOWED_GOOGLE_SUB',   '');   // optional second lock
 
 // --- Archive location ------------------------------------------------------
-define('PHOTOS_BASE_DIR',      realpath(__DIR__ . '/../files') ?: '');
+define('PHOTOS_BASE_DIR',      realpath('/absolute/path/to/private/photos') ?: '');
 
 // --- Session and transport -------------------------------------------------
 define('SESSION_NAME',          '__Host-PhotoVaultSess');
 define('SESSION_TTL_SECONDS',   86400);
 define('OAUTH_TTL_SECONDS',     600);
 define('ALLOW_INSECURE_LOCALHOST', false);   // never enable in production
+define('DEV_MODE',              false);      // true only for local loopback development
 
 // --- Media handling --------------------------------------------------------
 define('ENABLE_VIEW_RESIZE',   true);

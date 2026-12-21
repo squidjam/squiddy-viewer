@@ -24,6 +24,7 @@ require __DIR__ . '/Support/bootstrap.php';
 const EXPECT = [
     'image_ext'           => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'],
     'video_ext'           => ['mp4', 'm4v', 'mov', 'webm'],
+    'document_ext'        => ['txt', 'md', 'markdown'],
     'topbar_px'           => 56,
     'folderbar_px'        => 52,
     'topbar_landscape'    => 44,
@@ -38,6 +39,7 @@ const EXPECT = [
 ];
 
 $module = (string) file_get_contents(app_source());
+$configExample = (string) file_get_contents(dirname(__DIR__) . '/config.example.php');
 $styles = (string) file_get_contents(dirname(app_source()) . '/styles.css');
 $root   = viewer_test_root();
 $files  = $root . '/files';
@@ -58,14 +60,15 @@ function preg_in_source_or_css(string $pattern): bool
 
 /* ------------------------------------------------------------------ */
 group('Module shape');
-ok('the application is a single file', !preg_match('/^\s*(include|require)(_once)?\s*[\(\'"]/mi', $module));
+ok('the application has one PHP entry point and no autoloader', !str_contains($module, 'vendor/autoload'));
 ok('declares strict types', str_contains($module, 'declare(strict_types=1);'));
-ok('no Composer autoload', !str_contains($module, 'vendor/autoload'));
+ok('loads configuration from an external PHP file', str_contains($module, 'require_once $resolvedConfigPath;'));
+ok('supports an environment override for the config path', str_contains($module, "getenv('SQUIDDY_VIEWER_CONFIG')"));
 ok('no jQuery anywhere', !preg_match('/jquery/i', $module));
 ok('no legacy .flexslider() call', !str_contains($module, '.flexslider('));
 ok('no <ul class="slides"> boilerplate', !str_contains($module, 'class="slides"'));
 ok('uses the <flex-slider> custom element', str_contains($module, '<flex-slider'));
-ok('loads flex-slider as an ES module', (bool) preg_match('/<script[^>]*type="module"[^>]*flex-slider\.js/', $module));
+ok('does not load an external flex-slider module', !str_contains($module, 'flex-slider.js'));
 ok('registers the quicktime-modal custom element', str_contains($module, "customElements.define('quicktime-modal'"));
 ok('ships a scroll-snap fallback for the slider', in_source_or_css('scroll-snap-type'));
 
@@ -78,24 +81,29 @@ $expectConstants = [
     'ENABLE_VIEW_RESIZE' => 'true', 'VIEW_MAX_DIMENSION' => (string) EXPECT['view_max'],
     'THUMB_MAX_DIMENSION' => (string) EXPECT['thumb_max'],
     'FFMPEG_PATH' => null, 'ALLOW_INSECURE_LOCALHOST' => 'false',
+    'DEV_MODE' => 'false',
     'OAUTH_TTL_SECONDS' => (string) EXPECT['oauth_ttl'], 'MAX_DECODE_PIXELS' => (string) EXPECT['max_decode_pixels'],
 ];
 foreach ($expectConstants as $constant => $expected) {
-    $value = define_of($module, $constant);
+    $value = define_of($configExample, $constant);
     ok('constant ' . $constant . ' is defined', $value !== null);
     if ($expected !== null && $value !== null) {
         same('  ' . $constant . ' has the specified value', $expected, $value);
     }
 }
 same('image allow-list matches the specification',
-    EXPECT['image_ext'], string_list((string) define_of($module, 'ALLOWED_EXTENSIONS')));
+    EXPECT['image_ext'], string_list((string) define_of($configExample, 'ALLOWED_EXTENSIONS')));
 same('video allow-list matches the specification',
-    EXPECT['video_ext'], string_list((string) define_of($module, 'ALLOWED_VIDEO_EXTENSIONS')));
-ok('the config block precedes the first header() call',
-    strpos($module, "define('GOOGLE_CLIENT_ID'") < strpos($module, "header('Cache-Control"));
+    EXPECT['video_ext'], string_list((string) define_of($configExample, 'ALLOWED_VIDEO_EXTENSIONS')));
+ok('external config is loaded before CSP and session initialization',
+    strpos($module, 'require_once $resolvedConfigPath;') < strpos($module, "define('CSP_NONCE'"));
+ok('application does not define deployment settings inline', !str_contains($module, "define('GOOGLE_CLIENT_ID'"));
 ok('placeholder credentials are detected', str_contains($module, 'function isConfigured()'));
 ok('ALLOW_INSECURE_LOCALHOST is a loopback-only escape hatch',
     (bool) preg_match('/ALLOW_INSECURE_LOCALHOST && \$loopback|\$loopback = in_array/', $module));
+$missingConfig = run_app(configPath: viewer_test_root() . '/missing-viewer-config.php');
+ok('missing external config fails closed with a generic error',
+    $missingConfig['status'] === 500 && str_contains($missingConfig['body'], 'Viewer configuration is missing or invalid.'));
 
 /* ------------------------------------------------------------------ */
 group('Session hardening');
@@ -117,12 +125,16 @@ ok('destroySession clears the cookie with the same parameters',
 
 /* ------------------------------------------------------------------ */
 group('Transport gate');
-$r = run_app(['HTTPS' => 'off', 'SERVER_PORT' => '80']);
-ok('plain HTTP is refused with 400', $r['status'] === 400, 'status ' . $r['status']);
-ok('the refusal happens before any session cookie is set',
-    !str_contains($r['body'], 'Sign in with Google'));
-$r = run_app(['HTTPS' => 'off', 'SERVER_PORT' => '80', 'REMOTE_ADDR' => '203.0.113.7']);
-ok('the escape hatch does not apply to a remote address over HTTP', $r['status'] === 400);
+$r = request('browse', [], ['HTTPS' => 'off', 'SERVER_PORT' => '80']);
+ok('loopback development requests may use plain HTTP', $r['status'] === 200, 'status ' . $r['status']);
+ok('loopback HTTP is not rejected by the transport gate',
+    !str_contains($r['body'], 'HTTPS is required.'));
+$r = request('browse', [], ['HTTPS' => 'off', 'SERVER_PORT' => '80', 'REMOTE_ADDR' => '203.0.113.7']);
+ok('development mode refuses remote HTTP requests', $r['status'] === 403);
+ok('remote development requests receive a clear restriction response',
+    str_contains($r['body'], 'Development mode is restricted to localhost.'));
+$r = request('browse', [], ['HTTPS' => 'on', 'REMOTE_ADDR' => '203.0.113.7']);
+ok('development mode refuses remote HTTPS requests', $r['status'] === 403);
 $r = request('browse');
 ok('HTTPS requests proceed', $r['status'] === 200 || $r['status'] === 500, 'status ' . $r['status']);
 
@@ -150,8 +162,8 @@ ok('CSP script-src never allows unsafe-inline',
     !preg_match('/script-src[^;]*unsafe-inline/', $csp));
 ok('CSP script-src never allows unsafe-eval', !str_contains($csp, 'unsafe-eval'));
 ok('CSP img-src allows blob for browser-captured posters', (bool) preg_match('/img-src[^;]*blob:/', $csp));
-ok('CSP pins the only external script origin to the slider host',
-    (bool) preg_match('/script-src[^;]*https:\/\/squidjam\.github\.io/', $csp));
+ok('CSP does not allow the external slider origin',
+    !preg_match('/script-src[^;]*https:\/\/squidjam\.github\.io/', $csp));
 ok('nonces are generated with random_bytes', (bool) preg_match('/CSP_NONCE.*?random_bytes\(/', $module));
 
 /* ------------------------------------------------------------------ */
@@ -221,9 +233,9 @@ ok('dot and dotdot segments are rejected', (bool) preg_match('/\$segment === \'\
 ok('dot-prefixed segments are rejected', (bool) preg_match('/\$segment\[0\] === \'\.\'/', $module));
 ok('empty segments are rejected', (bool) preg_match('/\$segment === \'\'/', $module));
 ok('Windows drive and ADS colons are rejected', (bool) preg_match('/DIRECTORY_SEPARATOR === \'\\\\\\\\\' && str_contains\(\$segment, \':\'\)/', $module));
-ok('it fails closed without a base directory', (bool) preg_match("/PHOTOS_BASE_DIR === '' \|\| !is_dir\(PHOTOS_BASE_DIR\)/", $module));
-ok('the jail check uses the canonical path', (bool) preg_match('/str_starts_with\(\$real, PHOTOS_BASE_DIR \. DIRECTORY_SEPARATOR\)/', $module));
-ok('the jail check accepts the root itself', (bool) preg_match('/\$real !== PHOTOS_BASE_DIR/', $module));
+ok('it fails closed without an active base directory', str_contains($module, "\$baseDir === '' || !is_dir(\$baseDir)"));
+ok('the jail check uses the canonical active base directory', str_contains($module, '$real !== $baseDir && !str_starts_with($real, $baseDir . DIRECTORY_SEPARATOR)'));
+ok('the jail check accepts the active root itself', str_contains($module, '$real !== $baseDir'));
 ok('canonical segments are re-scanned for symlink dotfiles', (bool) preg_match('/canonicalRelative/', $module));
 ok('readability is required', (bool) preg_match('/!is_readable\(\$real\)/', $module));
 ok('directories must be directories', (bool) preg_match('/return is_dir\(\$real\) \? \$real : null;/', $module));
@@ -232,12 +244,51 @@ ok('files must pass the extension allow-list', (bool) preg_match('/in_array\(.*a
 
 /* ------------------------------------------------------------------ */
 group('MIME validation');
-ok('fileinfo is required and its absence fails closed',
-    (bool) preg_match('/!class_exists\(\'finfo\'\)\) return null;|if \(!class_exists\(\'finfo\'\)\)/', $module));
+ok('fileinfo is optional and its absence falls back to the extension MIME',
+    (bool) preg_match('/if \(!class_exists\(\'finfo\'\)\) return \$allowed\[0\];/', $module));
 ok('detectMime builds an explicit extension to MIME map', (bool) preg_match("/'jpg', 'jpeg' => \['image\/jpeg'\]/", $module));
 ok('png maps to image/png only', (bool) preg_match("/'png' => \['image\/png'\]/", $module));
 ok('the MIME must appear in the allow-list', (bool) preg_match('/in_array\(\$mime, \$allowed, true\)/', $module));
 ok('unsupported types return null', (bool) preg_match('/default => \[\],/', $module));
+ok('Markdown MIME detection accepts common plain-text signatures',
+    (bool) preg_match("/'md', 'markdown' => \['text\/markdown', 'text\/plain', 'text\/x-markdown'\]/", $module));
+
+/* ------------------------------------------------------------------ */
+group('Text and Markdown documents');
+ok('document extensions are included in the safe path allow-list',
+    str_contains($module, "['txt', 'md', 'markdown']"));
+ok('Markdown is classified by its extension',
+    (bool) preg_match("/\['md', 'markdown'\]/", $module));
+$r = request('browse');
+ok('text documents appear as reader tiles in the folder view',
+    str_contains($r['body'], 'class="folder-item document-item"') && str_contains($r['body'], 'guide.md'));
+$r = request('read', ['path' => 'guide.md']);
+ok('Markdown reader renders headings', $r['status'] === 200 && str_contains($r['body'], '<h1>Viewer document</h1>'));
+ok('Markdown reader escapes raw HTML',
+    $r['status'] === 200 && str_contains($r['body'], '&lt;script&gt;alert(1)&lt;/script&gt;')
+    && !str_contains($r['body'], '<script>alert(1)</script>'));
+ok('GFM tables render semantic headers and cells',
+    str_contains($r['body'], '<table class="markdown-table">')
+    && str_contains($r['body'], '<th scope="col">Feature</th>')
+    && str_contains($r['body'], '<td>tables</td>'));
+ok('GFM table alignment is rendered',
+    str_contains($r['body'], 'markdown-align-center') && str_contains($r['body'], 'markdown-align-right'));
+ok('GFM strikethrough is rendered', str_contains($r['body'], '<del>removed</del>'));
+ok('GFM task lists render disabled checkbox controls',
+    str_contains($r['body'], 'disabled checked aria-label="Completed task"')
+    && str_contains($r['body'], 'disabled aria-label="Incomplete task"'));
+ok('GFM tables scroll horizontally on narrow screens',
+    str_contains($styles, '.markdown-table-wrap') && str_contains($styles, 'overflow-x: auto;'));
+ok('task checkboxes use the current theme accent', str_contains($styles, 'accent-color: var(--accent)'));
+ok('GFM autolinks render safe external links',
+    str_contains($r['body'], 'href="https://example.com"')
+    && str_contains($r['body'], 'rel="noopener noreferrer"'));
+ok('unsafe Markdown link schemes are not made clickable', !str_contains($r['body'], 'href="javascript:'));
+$r = request('read', ['path' => 'notes.txt']);
+ok('plain-text reader preserves and displays text',
+    $r['status'] === 200 && str_contains($r['body'], 'a file the harvester must skip'));
+$r = request('read', ['path' => 'family_portrait.png']);
+ok('image files cannot be opened through the document reader', $r['status'] === 404);
 ok('the caller answers 415 when MIME validation fails',
     (bool) preg_match('/\$mime === null[\s\S]{0,120}415/', $module)
     || (bool) preg_match('/http_response_code\(415\)/', $module));
@@ -346,7 +397,7 @@ ok('the drawer uses aria-expanded', (bool) preg_match('/aria-expanded/', $module
 ok('the drawer marks the active thumbnail', (bool) preg_match('/aria-current/', $module));
 ok('the info popover is reachable from the topbar', str_contains($module, 'info-pop'));
 ok('the empty state names both cases',
-    str_contains($module, 'No photos or folders here') && str_contains($module, 'folder-card'));
+    str_contains($module, 'No photos, documents or folders here') && str_contains($module, 'folder-card'));
 ok('output escaping goes through htmlspecialchars with ENT_QUOTES and ENT_SUBSTITUTE',
     (bool) preg_match('/htmlspecialchars\(\$val, ENT_QUOTES \| ENT_SUBSTITUTE, \'UTF-8\'\)/', $module));
 
@@ -376,6 +427,12 @@ ok('a narrow breakpoint moves details into a popover',
     preg_in_source_or_css('/max-width: 479px[\s\S]{0,400}info-btn/'));
 ok('a narrow breakpoint keeps the counter visible',
     preg_in_source_or_css('/max-width: 479px[\s\S]{0,400}\.details \{ display: none/'));
+ok('stage focus alone does not keep the bottom controls visible',
+    !preg_in_source_or_css('/\.viewer-stage:focus-within\s+\.viewer-controls/'));
+ok('keyboard focus inside the bottom controls keeps them visible',
+    preg_in_source_or_css('/\.viewer-controls:focus-within\s*\{[^}]*opacity:\s*1/'));
+ok('touch devices keep the bottom controls available',
+    preg_in_source_or_css('/@media \(hover: none\)\s*\{\s*\.viewer-controls\s*\{[^}]*opacity:\s*1/'));
 
 /* ------------------------------------------------------------------ */
 group('Topbar controller and shortcuts');
@@ -385,7 +442,7 @@ ok('it writes #slide= to history', (bool) preg_match('/replaceState\([^;]*#slide
 ok('it restores the slide from the hash on load', (bool) preg_match('/location\.hash|#slide/', $module));
 ok('it uses goTo on the component', str_contains($module, 'slider.goTo('));
 ok('it calls refresh after an in-place src change', str_contains($module, 'slider.refresh()'));
-ok('it observes the slider for late upgrades', str_contains($module, "customElements.whenDefined('flex-slider')"));
+ok('it observes slides to keep the active index in sync', str_contains($module, 'fallbackObserver.observe(img)'));
 foreach ([
     'ArrowRight' => 'next photo', 'ArrowLeft' => 'previous photo',
     'Backspace' => 'parent folder', 'altKey' => 'Alt+ArrowUp parent folder',
@@ -448,6 +505,24 @@ ok('the app sorts directory entries with strnatcasecmp', (bool) preg_match("/uso
 ok('folders are collected separately from files', str_contains($module, "\$folders[] = ["));
 ok('entries starting with a dot are skipped', (bool) preg_match('/\$name\[0\] === \'\.\'/', $module));
 ok('folder chips count visible entries', str_contains($module, 'countVisibleEntries'));
+
+/* ------------------------------------------------------------------ */
+group('Folder-first explorer');
+ok('folders with media open in folder view', (bool) preg_match('/<body class="[^"]*folder-view-active/', $module));
+ok('folder view has selectable media tiles', str_contains($module, 'class="folder-item"'));
+ok('folder and slider views have an explicit toggle', str_contains($module, 'id="viewModeBtn"'));
+ok('folder tiles navigate after the slider becomes visible',
+    (bool) preg_match('/const selectedIndex = Number\(tile\.dataset\.index\);\s*setFolderView\(false\);\s*requestAnimationFrame\(\(\) => goTo\(selectedIndex, true\)\);/', $module));
+ok('theme switch is present beside the logout control', str_contains($module, 'id="themeToggle"') && str_contains($module, 'class="logout-form"'));
+ok('saved theme is restored before the stylesheet loads',
+    strpos($module, "localStorage.getItem('squiddy-viewer-theme')") < strpos($module, '<link rel="stylesheet"'));
+ok('theme changes are persisted to localStorage', str_contains($module, 'localStorage.setItem(themePreferenceKey, selectedTheme)'));
+
+/* ------------------------------------------------------------------ */
+group('Slideshow fallback');
+ok('the local scroll-snap slider is initialized', str_contains($module, 'useFallback();'));
+ok('fallback navigation scrolls to the requested image',
+    str_contains($module, 'slider.scrollTo({ left: i * slider.clientWidth'));
 
 /* ------------------------------------------------------------------ */
 group('Formatting helpers');

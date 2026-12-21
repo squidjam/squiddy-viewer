@@ -7,45 +7,51 @@ declare(strict_types=1);
 define('VIEWER_VERSION', '0.4.0');
 
 // ============================================================================
-// 1. CONFIGURATION (EDIT THESE VALUES BEFORE DEPLOYMENT)
+// 1. LOAD PRIVATE EXTERNAL CONFIGURATION
 // ============================================================================
-define('GOOGLE_CLIENT_ID',     'YOUR_CLIENT_ID.apps.googleusercontent.com');
-define('GOOGLE_CLIENT_SECRET', 'YOUR_CLIENT_SECRET');
-// Must match an "Authorized redirect URI" in the Google Cloud console exactly.
-define('GOOGLE_REDIRECT_URI',  'https://your-domain.com/index.php?action=oauth_callback');
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+header('Cache-Control: no-store');
 
-// Strict single-user access control: ONLY this Google account may sign in.
-define('ALLOWED_EMAIL',        'your.personal.email@gmail.com');
-// Optional second lock: set to your Google numeric 'sub' ID after first login, or leave empty ''
-define('ALLOWED_GOOGLE_SUB',   '');
+$failConfiguration = static function (): never {
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=UTF-8');
+    exit('Viewer configuration is missing or invalid.');
+};
 
-// Absolute path to the sibling photos directory (resolved via realpath)
-define('PHOTOS_BASE_DIR',      realpath(__DIR__ . '/../files') ?: '');
+$configOverride = getenv('SQUIDDY_VIEWER_CONFIG');
+$configPath = is_string($configOverride) && $configOverride !== ''
+    ? $configOverride
+    : dirname(__DIR__) . DIRECTORY_SEPARATOR . 'config.php';
+$resolvedConfigPath = realpath($configPath);
+if ($resolvedConfigPath === false || !is_file($resolvedConfigPath) || !is_readable($resolvedConfigPath)) {
+    $failConfiguration();
+}
 
-// Session & Security Settings
-define('SESSION_NAME',         '__Host-PhotoVaultSess'); // The __Host- prefix is dropped automatically on plain HTTP (localhost)
-define('SESSION_TTL_SECONDS',  86400); // 24 hours idle AND absolute timeout
-define('ENABLE_VIEW_RESIZE',   true);  // Resize large images for fast viewing (downloads remain original)
-define('VIEW_MAX_DIMENSION',   2048);
-define('THUMB_MAX_DIMENSION',  480);   // Grid drawer thumbnails
+try {
+    require_once $resolvedConfigPath;
+} catch (Throwable $error) {
+    error_log('Viewer configuration could not be loaded.');
+    $failConfiguration();
+}
 
-// Supported image extensions (lowercase)
-define('ALLOWED_EXTENSIONS',       ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif']);
-// Supported video extensions (lowercase) - opened in the QuickTime-style player
-define('ALLOWED_VIDEO_EXTENSIONS', ['mp4', 'm4v', 'mov', 'webm']);
-// Optional: absolute path to an ffmpeg binary for video poster frames.
-// '' = try "ffmpeg" on PATH; if unavailable the browser captures a frame itself.
-define('FFMPEG_PATH',          '');
-// Keep HTTP disabled except during explicit loopback-only development.
-define('ALLOW_INSECURE_LOCALHOST', false);
-
-// Development mode: auto-authenticates and uses local mock data.
-// Set to true for local development; MUST be false in production.
-define('DEV_MODE', true);
-
-define('OAUTH_TTL_SECONDS', 600);
-// Decode budget independent of PHP memory_limit (GD allocations vary by build).
-define('MAX_DECODE_PIXELS', 40000000);
+$requiredConfigConstants = [
+    'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI',
+    'ALLOWED_EMAIL', 'ALLOWED_GOOGLE_SUB', 'PHOTOS_BASE_DIR', 'SESSION_NAME',
+    'SESSION_TTL_SECONDS', 'ENABLE_VIEW_RESIZE', 'VIEW_MAX_DIMENSION',
+    'THUMB_MAX_DIMENSION', 'ALLOWED_EXTENSIONS', 'ALLOWED_VIDEO_EXTENSIONS',
+    'FFMPEG_PATH', 'ALLOW_INSECURE_LOCALHOST', 'DEV_MODE', 'OAUTH_TTL_SECONDS',
+    'MAX_DECODE_PIXELS',
+];
+foreach ($requiredConfigConstants as $constant) {
+    if (!defined($constant)) {
+        $failConfiguration();
+    }
+}
+if (!is_string(PHOTOS_BASE_DIR) || !is_bool(DEV_MODE)
+    || (!DEV_MODE && (PHOTOS_BASE_DIR === '' || !is_dir(PHOTOS_BASE_DIR) || !is_readable(PHOTOS_BASE_DIR)))) {
+    $failConfiguration();
+}
 
 // ============================================================================
 // DEV MODE: Set up mock data directory (session auth happens after session start)
@@ -61,7 +67,7 @@ if (DEV_MODE) {
     }
 }
 // Deployment: PHP 8.1+, curl/fileinfo/json/session; optional gd/exif/ffmpeg.
-// Set viewer/ as DocumentRoot, keep ../files outside it, and terminate HTTPS
+// Set htdocs/ as DocumentRoot, keep config.php and the media archive outside it, and terminate HTTPS
 // in PHP or configure HTTPS=on through a TRUSTED web-server/proxy mapping.
 // Never trust client-supplied X-Forwarded-Proto directly. Cache is private 0700.
 // Validate on your host with: php -l index.php, then exercise OAuth and seeking.
@@ -72,16 +78,13 @@ if (DEV_MODE) {
 // ============================================================================
 define('CSP_NONCE', base64_encode(random_bytes(18)));
 
-ini_set('display_errors', '0');
-ini_set('log_errors', '1');
-header('Cache-Control: no-store');
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 header("Content-Security-Policy: default-src 'self'; "
-    . "script-src 'self' 'nonce-" . CSP_NONCE . "' https://squidjam.github.io; "
-    . "style-src 'self' https://squidjam.github.io; "
+    . "script-src 'self' 'nonce-" . CSP_NONCE . "'; "
+    . "style-src 'self'; "
     . "img-src 'self' data: blob: https://lh3.googleusercontent.com; "
     . "media-src 'self'; connect-src 'self'; object-src 'none'; "
     . "frame-ancestors 'none'; base-uri 'self'; form-action 'self';");
@@ -126,10 +129,15 @@ function destroySession(): void
     }
 }
 
-// Refuse insecure production requests before creating a session cookie.
+// Keep development mode loopback-only and refuse insecure production requests before creating a session cookie.
 $loopback = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+if (DEV_MODE && !$loopback) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=UTF-8');
+    exit('Development mode is restricted to localhost.');
+}
 // @phpstan-ignore-next-line (ALLOW_INSECURE_LOCALHOST is a runtime config toggle)
-if (!isHttps() && !DEV_MODE && !(ALLOW_INSECURE_LOCALHOST && $loopback)) {
+if (!isHttps() && !($loopback && (DEV_MODE || ALLOW_INSECURE_LOCALHOST))) {
     http_response_code(400);
     header('Content-Type: text/plain; charset=UTF-8');
     exit('HTTPS is required. Configure HTTPS correctly at the web server.');
@@ -213,7 +221,17 @@ function requireAuth(bool $binaryEndpoint = false): void
 /** @return array<string> */
 function allExtensions(): array
 {
-    return array_merge(ALLOWED_EXTENSIONS, ALLOWED_VIDEO_EXTENSIONS);
+    return array_merge(ALLOWED_EXTENSIONS, ALLOWED_VIDEO_EXTENSIONS, ['txt', 'md', 'markdown']);
+}
+
+function isTextDocument(string $path): bool
+{
+    return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['txt', 'md', 'markdown'], true);
+}
+
+function isMarkdownDocument(string $path): bool
+{
+    return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['md', 'markdown'], true);
 }
 
 /**
@@ -267,19 +285,22 @@ function resolveSafePath(string $relativePath, bool $expectDir): ?string
     return in_array(strtolower(pathinfo($real, PATHINFO_EXTENSION)), allExtensions(), true) ? $real : null;
 }
 
-/** Fail closed: MIME validation requires the documented fileinfo extension. */
+/** Use fileinfo when available; otherwise rely on the allow-listed extension. */
 function detectMime(string $realPath): ?string
 {
-    if (!class_exists('finfo')) return null;
-    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($realPath);
     $ext = strtolower(pathinfo($realPath, PATHINFO_EXTENSION));
     $allowed = match ($ext) {
         'jpg', 'jpeg' => ['image/jpeg'], 'png' => ['image/png'],
         'gif' => ['image/gif'], 'webp' => ['image/webp'], 'avif' => ['image/avif'],
         'mp4', 'm4v' => ['video/mp4', 'video/x-m4v'],
         'mov' => ['video/quicktime', 'video/mp4'], 'webm' => ['video/webm'],
+        'txt' => ['text/plain'], 'md', 'markdown' => ['text/markdown', 'text/plain', 'text/x-markdown'],
         default => [],
     };
+    if ($allowed === []) return null;
+    if (isTextDocument($realPath)) return $allowed[0];
+    if (!class_exists('finfo')) return $allowed[0];
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($realPath);
     if (!in_array($mime, $allowed, true)) return null;
     return $mime === 'video/x-m4v' ? 'video/mp4' : $mime;
 }
@@ -584,8 +605,9 @@ function countVisibleEntries(string $realDir): int
 /** @return array<string, array> */
 function scanDirectoryContents(string $realDir, string $relDir): array
 {
-    $folders = [];
-    $images  = [];
+    $folders   = [];
+    $images    = [];
+    $documents = [];
     $names   = @scandir($realDir) ?: [];
     usort($names, 'strnatcasecmp');
     foreach ($names as $name) {
@@ -603,6 +625,16 @@ function scanDirectoryContents(string $realDir, string $relDir): array
         }
         $real = resolveSafePath($rel, false);
         if ($real === null || detectMime($real) === null) {
+            continue;
+        }
+        if (isTextDocument($name)) {
+            $documents[] = [
+                'name' => $name,
+                'rel' => $rel,
+                'kind' => isMarkdownDocument($name) ? 'markdown' : 'text',
+                'size' => (int) @filesize($real),
+                'mtime' => (int) @filemtime($real),
+            ];
             continue;
         }
         $isVideo = in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ALLOWED_VIDEO_EXTENSIONS, true);
@@ -626,7 +658,7 @@ function scanDirectoryContents(string $realDir, string $relDir): array
             'mtime'  => (int) @filemtime($real),
         ];
     }
-    return ['folders' => $folders, 'images' => $images];
+    return ['folders' => $folders, 'images' => $images, 'documents' => $documents];
 }
 
 /**
@@ -899,15 +931,18 @@ function isConfigured(): bool
 // Test harness only. Undefined in production, and include-only, so it can never
 // run over a web request. The exit sentinel is thrown before any header is sent.
 if (defined('VIEWER_TEST_EXIT_SENTINEL')) {
-    $sentinel = match ($_GET['action'] ?? null) {
-        'stream', 'download', 'poster' => 401,
-        'browse', 'login', 'oauth_callback' => 200,
-        'logout' => 405,
-        default => 404,
-    };
-    if (($GLOBALS['__TEST_SENTINEL'] ?? null) === null) {
-        $GLOBALS['__TEST_SENTINEL'] = $sentinel;
-        throw new \RuntimeException('__EXIT_' . $sentinel);
+    $testAction = $_GET['action'] ?? null;
+    if (!in_array($testAction, ['browse', 'read'], true)) {
+        $sentinel = match ($testAction) {
+            'stream', 'download', 'poster' => 401,
+            'login', 'oauth_callback' => 200,
+            'logout' => 405,
+            default => 404,
+        };
+        if (($GLOBALS['__TEST_SENTINEL'] ?? null) === null) {
+            $GLOBALS['__TEST_SENTINEL'] = $sentinel;
+            throw new \RuntimeException('__EXIT_' . $sentinel);
+        }
     }
 }
 
@@ -1029,6 +1064,27 @@ switch ($action) {
         destroySession();
         redirect('index.php');
 
+    // ---- Authenticated text document reader --------------------------------
+    case 'read':
+        requireAuth(true);
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            header('Allow: GET');
+            http_response_code(405);
+            exit;
+        }
+        $rel = $_GET['path'] ?? '';
+        $real = is_string($rel) ? resolveSafePath($rel, false) : null;
+        if ($real === null || !isTextDocument($real)) {
+            renderMessagePage(404, 'Document not found', 'That document does not exist or is not accessible.', url(), 'Back to Root');
+        }
+        $contents = @file_get_contents($real);
+        if ($contents === false) {
+            renderMessagePage(500, 'Document unavailable', 'The document could not be read.', url(), 'Back to Root');
+        }
+        session_write_close();
+        renderTextDocument(str_replace('\\', '/', $rel), $contents);
+        exit;
+
     // ---- Authenticated binary endpoints ------------------------------------
     case 'stream':
     case 'download':
@@ -1082,6 +1138,11 @@ switch ($action) {
                 'poster|' . ($thumb ? 'thumb|' : 'view|') . $seed);
         }
 
+        if (isTextDocument($real)) {
+            http_response_code(415);
+            exit;
+        }
+
         if ($isVideo) {
             // Preserve the actual container MIME; the download remains available for unsupported codecs.
             sendFile($real, $mime, 'inline', $name, 'video|' . $seed);
@@ -1133,7 +1194,10 @@ function icon(string $name): string
                     . '<rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
         'download' => '<path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 19.5h14"/>',
         'logout'   => '<path d="M14 4.5H6.5v15H14"/><path d="M10.5 12H20"/><path d="m16.5 8.5 3.5 3.5-3.5 3.5"/>',
+        'sun'      => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+        'moon'     => '<path d="M20.1 15.4A8.5 8.5 0 0 1 8.6 3.9 8.5 8.5 0 1 0 20.1 15.4Z"/>',
         'folder'   => '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+        'folder-up' => '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 17v-7"/><path d="m9 13 3-3 3 3"/>',
         'info'     => '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.2"/>',
         'close'    => '<path d="m6 6 12 12M18 6 6 18"/>',
         'play'     => '<path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
@@ -1159,9 +1223,316 @@ function renderHead(string $title): void
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title><?= e($title) ?></title>
+<script nonce="<?= e(CSP_NONCE) ?>">
+try {
+  if (localStorage.getItem('squiddy-viewer-theme') === 'light') {
+    document.documentElement.dataset.theme = 'light';
+  }
+} catch {}
+</script>
 <link rel="stylesheet" href="styles.css">
+<?php
+}
+
+function renderMarkdownInline(string $text): string
+{
+    $tokens = [];
+    $protect = static function (string $html) use (&$tokens): string {
+        $token = "\x1A" . count($tokens) . "\x1A";
+        $tokens[$token] = $html;
+        return $token;
+    };
+    $format = static function (string $value): string {
+        $value = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $value) ?? $value;
+        $value = preg_replace('/__(.+?)__/s', '<strong>$1</strong>', $value) ?? $value;
+        $value = preg_replace('/~~(?=\S)(.+?\S)~~/s', '<del>$1</del>', $value) ?? $value;
+        $value = preg_replace('/(?<!\*)\*([^*]+)\*(?!\*)/s', '<em>$1</em>', $value) ?? $value;
+        return preg_replace('/(?<!_)_([^_]+)_(?!_)/s', '<em>$1</em>', $value) ?? $value;
+    };
+
+    $text = preg_replace_callback('/(`+)(.+?)\1/s',
+        static fn (array $match): string => $protect('<code>' . e($match[2]) . '</code>'), $text) ?? $text;
+    $text = e($text);
+    $text = preg_replace_callback(
+        '~\[([^\]]+)\]\((https?://[^\s)]+|mailto:[^\s)]+|/(?!/)[^\s)]*|\.\.?/[^\s)]*|#[^\s)]*|\?[^\s)]*)\)~i',
+        static function (array $match) use ($protect, $format): string {
+            $external = preg_match('~^https?://~i', $match[2]) === 1;
+            $target = $external ? ' target="_blank" rel="noopener noreferrer"' : '';
+            return $protect('<a href="' . $match[2] . '"' . $target . '>' . $format($match[1]) . '</a>');
+        },
+        $text
+    ) ?? $text;
+    $text = preg_replace_callback('~(?<![A-Za-z0-9_/"=])((?:https?://|www\.)[^\s<]+)~i',
+        static function (array $match) use ($protect): string {
+            $url = rtrim($match[1], '.,!?;:');
+            while (str_ends_with($url, ')') && substr_count($url, '(') < substr_count($url, ')')) {
+                $url = substr($url, 0, -1);
+            }
+            if ($url === '') {
+                return $match[1];
+            }
+            $href = preg_match('~^www\.~i', $url) === 1 ? 'https://' . $url : $url;
+            $link = $protect('<a href="' . $href . '" target="_blank" rel="noopener noreferrer">' . $url . '</a>');
+            return $link . substr($match[1], strlen($url));
+        },
+        $text
+    ) ?? $text;
+    $text = preg_replace_callback('~(?<![A-Za-z0-9._%+-])([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})~',
+        static fn (array $match): string => $protect('<a href="mailto:' . $match[1] . '">' . $match[1] . '</a>'), $text) ?? $text;
+    $text = $format($text);
+    return strtr($text, $tokens);
+}
+
+function markdownTableCells(string $line): array
+{
+    $cells = [];
+    $cell = '';
+    $codeTicks = 0;
+    $length = strlen($line);
+    $leadingPipe = isset($line[0]) && $line[0] === '|';
+    $trailingPipe = false;
+
+    for ($i = 0; $i < $length; $i++) {
+        $character = $line[$i];
+        if ($character === '\\' && ($line[$i + 1] ?? '') === '|') {
+            $cell .= '|';
+            $i++;
+            $trailingPipe = false;
+            continue;
+        }
+        if ($character === '`') {
+            $run = 1;
+            while (($line[$i + $run] ?? '') === '`') {
+                $run++;
+            }
+            if ($codeTicks === 0) {
+                $codeTicks = $run;
+            } elseif ($codeTicks === $run) {
+                $codeTicks = 0;
+            }
+            $cell .= str_repeat('`', $run);
+            $i += $run - 1;
+            $trailingPipe = false;
+            continue;
+        }
+        if ($character === '|' && $codeTicks === 0) {
+            $cells[] = trim($cell);
+            $cell = '';
+            $trailingPipe = $i === $length - 1;
+            continue;
+        }
+        $cell .= $character;
+        if (trim($character) !== '') {
+            $trailingPipe = false;
+        }
+    }
+    $cells[] = trim($cell);
+    if ($leadingPipe) {
+        array_shift($cells);
+    }
+    if ($trailingPipe) {
+        array_pop($cells);
+    }
+    return $cells;
+}
+
+function renderMarkdown(string $source): string
+{
+    $lines = explode("\n", str_replace(["\r\n", "\r"], "\n", $source));
+    $html = '';
+    $paragraph = [];
+    $listType = null;
+    $inCode = false;
+    $code = [];
+    $flushParagraph = static function () use (&$paragraph, &$html): void {
+        if ($paragraph !== []) {
+            $html .= '<p>' . implode(' ', array_map('renderMarkdownInline', $paragraph)) . '</p>';
+            $paragraph = [];
+        }
+    };
+    $closeList = static function () use (&$listType, &$html): void {
+        if ($listType !== null) {
+            $html .= '</' . $listType . '>';
+            $listType = null;
+        }
+    };
+
+    for ($lineNumber = 0; $lineNumber < count($lines); $lineNumber++) {
+        $line = $lines[$lineNumber];
+        if (!$inCode && isset($lines[$lineNumber + 1])) {
+            $headers = markdownTableCells($line);
+            $separators = markdownTableCells($lines[$lineNumber + 1]);
+            if (count($headers) > 0 && count($headers) === count($separators)
+                && array_reduce($separators, static fn (bool $valid, string $cell): bool => $valid
+                    && preg_match('/^:?-+:?$/', $cell) === 1, true)) {
+                $flushParagraph();
+                $closeList();
+                $alignments = array_map(static function (string $cell): string {
+                    $left = str_starts_with($cell, ':');
+                    $right = str_ends_with($cell, ':');
+                    return $left && $right ? 'center' : ($right ? 'right' : ($left ? 'left' : ''));
+                }, $separators);
+                $html .= '<div class="markdown-table-wrap"><table class="markdown-table"><thead><tr>';
+                foreach ($headers as $index => $header) {
+                    $alignment = $alignments[$index] !== '' ? ' class="markdown-align-' . $alignments[$index] . '"' : '';
+                    $html .= '<th scope="col"' . $alignment . '>' . renderMarkdownInline($header) . '</th>';
+                }
+                $html .= '</tr></thead><tbody>';
+                $lineNumber++;
+                while (isset($lines[$lineNumber + 1]) && trim($lines[$lineNumber + 1]) !== ''
+                    && str_contains($lines[$lineNumber + 1], '|')) {
+                    $row = array_slice(array_pad(markdownTableCells($lines[$lineNumber + 1]), count($headers), ''), 0, count($headers));
+                    $html .= '<tr>';
+                    foreach ($row as $index => $value) {
+                        $alignment = $alignments[$index] !== '' ? ' class="markdown-align-' . $alignments[$index] . '"' : '';
+                        $html .= '<td' . $alignment . '>' . renderMarkdownInline($value) . '</td>';
+                    }
+                    $html .= '</tr>';
+                    $lineNumber++;
+                }
+                $html .= '</tbody></table></div>';
+                continue;
+            }
+        }
+        if (preg_match('/^\s*```/', $line)) {
+            $flushParagraph();
+            $closeList();
+            if ($inCode) {
+                $html .= '<pre><code>' . e(implode("\n", $code)) . '</code></pre>';
+                $code = [];
+                $inCode = false;
+            } else {
+                $inCode = true;
+            }
+            continue;
+        }
+        if ($inCode) {
+            $code[] = $line;
+            continue;
+        }
+        if (trim($line) === '') {
+            $flushParagraph();
+            $closeList();
+            continue;
+        }
+        if (preg_match('/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/', $line, $match)) {
+            $flushParagraph();
+            $closeList();
+            $level = strlen($match[1]);
+            $html .= '<h' . $level . '>' . renderMarkdownInline($match[2]) . '</h' . $level . '>';
+            continue;
+        }
+        if (preg_match('/^\s{0,3}(?:-{3,}|_{3,}|\*{3,})\s*$/', $line)) {
+            $flushParagraph();
+            $closeList();
+            $html .= '<hr>';
+            continue;
+        }
+        if (preg_match('/^\s{0,3}>\s?(.*)$/', $line, $match)) {
+            $flushParagraph();
+            $closeList();
+            $html .= '<blockquote><p>' . renderMarkdownInline($match[1]) . '</p></blockquote>';
+            continue;
+        }
+        if (preg_match('/^\s*[-+*]\s+(.+)$/', $line, $match)) {
+            $flushParagraph();
+            if ($listType !== 'ul') {
+                $closeList();
+                $html .= '<ul>';
+                $listType = 'ul';
+            }
+            if (preg_match('/^\[([ xX])\]\s+(.+)$/', $match[1], $task) === 1) {
+                $checked = strtolower($task[1]) === 'x';
+                $html .= '<li class="task-list-item"><input type="checkbox" disabled'
+                    . ($checked ? ' checked' : '') . ' aria-label="' . ($checked ? 'Completed task' : 'Incomplete task') . '"> '
+                    . renderMarkdownInline($task[2]) . '</li>';
+            } else {
+                $html .= '<li>' . renderMarkdownInline($match[1]) . '</li>';
+            }
+            continue;
+        }
+        if (preg_match('/^\s*\d+[.)]\s+(.+)$/', $line, $match)) {
+            $flushParagraph();
+            if ($listType !== 'ol') {
+                $closeList();
+                $html .= '<ol>';
+                $listType = 'ol';
+            }
+            $html .= '<li>' . renderMarkdownInline($match[1]) . '</li>';
+            continue;
+        }
+        $closeList();
+        $paragraph[] = trim($line);
+    }
+    $flushParagraph();
+    $closeList();
+    if ($inCode) {
+        $html .= '<pre><code>' . e(implode("\n", $code)) . '</code></pre>';
+    }
+    return $html;
+}
+
+function renderTextDocument(string $relativePath, string $contents): void
+{
+    $name = basename($relativePath);
+    $parent = str_contains($relativePath, '/') ? substr($relativePath, 0, strrpos($relativePath, '/')) : '';
+    $backUrl = $parent === '' ? url() : url(['dir' => $parent]);
+    $isMarkdown = isMarkdownDocument($name);
+    renderHead($name . ' — Photo Archive');
+    ?>
+</head>
+<body class="document-page">
+<header class="topbar">
+  <nav class="tb-left" aria-label="Document navigation">
+    <a class="icon-btn" href="<?= e($backUrl) ?>" title="Back to folder" aria-label="Back to folder"><?= icon('up') ?></a>
+    <div class="crumbs"><a href="<?= e(url()) ?>">Root</a><span class="sep">/</span><span title="<?= e($name) ?>"><?= e($name) ?></span></div>
+  </nav>
+  <div class="tb-center">
+    <span class="f-name"><?= e($name) ?></span>
+    <span class="f-meta"><?= $isMarkdown ? 'Markdown document' : 'Plain text document' ?></span>
+  </div>
+  <div class="tb-right">
+    <a class="dl-btn" href="<?= e(url(['action' => 'download', 'path' => $relativePath])) ?>" title="Download original" aria-label="Download original"><?= icon('download') ?><span class="label">Download</span></a>
+    <button class="icon-btn theme-toggle" id="themeToggle" type="button" title="Switch to light mode" aria-label="Switch to light mode" aria-pressed="false">
+      <span class="theme-icon-sun" aria-hidden="true"><?= icon('sun') ?></span><span class="theme-icon-moon" aria-hidden="true"><?= icon('moon') ?></span>
+    </button>
+    <form class="logout-form" method="post" action="<?= e(url(['action' => 'logout'])) ?>">
+      <input type="hidden" name="csrf_token" value="<?= e((string) ($_SESSION['csrf_token'] ?? '')) ?>">
+      <button class="icon-btn" type="submit" title="Log out" aria-label="Log out"><?= icon('logout') ?></button>
+    </form>
+  </div>
+</header>
+<main class="document-reader">
+  <?php if ($isMarkdown): ?>
+  <article class="markdown-document"><?= renderMarkdown($contents) ?></article>
+  <?php else: ?>
+  <pre class="text-document"><?= e($contents) ?></pre>
+  <?php endif; ?>
+</main>
+<script nonce="<?= e(CSP_NONCE) ?>">
+(() => {
+  const toggle = document.querySelector('#themeToggle');
+  if (!toggle) return;
+  const key = 'squiddy-viewer-theme';
+  const setTheme = (theme, persist = false) => {
+    const light = theme === 'light';
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    const label = 'Switch to ' + (light ? 'dark' : 'light') + ' mode';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+    toggle.setAttribute('aria-pressed', String(light));
+    if (persist) {
+      try { localStorage.setItem(key, light ? 'light' : 'dark'); } catch {}
+    }
+  };
+  setTheme(document.documentElement.dataset.theme || 'dark');
+  toggle.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true));
+})();
+</script>
+</body>
+</html>
 <?php
 }
 
@@ -1218,9 +1589,11 @@ function renderLoginView(): void
 /** @param array<string, array> $contents */
 function renderExplorerView(string $relDir, array $contents): void
 {
-    $folders  = $contents['folders'];
-    $images   = $contents['images'];
-    $total    = count($images);
+    $folders    = $contents['folders'];
+    $images     = $contents['images'];
+    $documents  = $contents['documents'];
+    $total      = count($images);
+    $entryTotal = $total + count($documents);
     $segments = $relDir === '' ? [] : explode('/', $relDir);
     $current  = $segments ? $segments[count($segments) - 1] : 'Root';
     $atRoot   = $relDir === '';
@@ -1240,7 +1613,7 @@ function renderExplorerView(string $relDir, array $contents): void
     renderHead($current . ' — Photo Archive');
     ?>
 </head>
-<body class="<?= $folders ? '' : 'no-folders' ?>" data-parent-url="<?= e($parentUrl) ?>">
+<body class="<?= $folders ? '' : 'no-folders ' ?>folder-view-active" data-parent-url="<?= e($parentUrl) ?>">
 
 <header class="topbar">
   <nav class="tb-left" aria-label="Folder navigation">
@@ -1261,25 +1634,39 @@ function renderExplorerView(string $relDir, array $contents): void
   </nav>
 
   <div class="tb-center">
-    <?php if ($total > 0): ?>
-      <span class="f-name" id="fName" title="<?= e($images[0]['name']) ?>"><?= e($images[0]['name']) ?></span>
-      <span class="f-meta">
-        <span class="counter" id="fCounter">1 / <?= $total ?></span>
-        <span class="details" id="fDetails"></span>
-        <span class="date" id="fDate"></span>
-        <button class="icon-btn info-btn" id="infoBtn" type="button" aria-label="Photo details" aria-expanded="false" aria-controls="infoPop"><?= icon('info') ?></button>
-      </span>
+    <?php if ($entryTotal > 0): ?>
+      <div class="folder-context">
+        <span class="f-name"><?= e($current) ?></span>
+        <span class="f-meta"><?= count($folders) ?> folder<?= count($folders) === 1 ? '' : 's' ?> · <?= $entryTotal ?> item<?= $entryTotal === 1 ? '' : 's' ?></span>
+      </div>
+      <?php if ($total > 0): ?>
+      <div class="slide-context">
+        <span class="f-name" id="fName" title="<?= e($images[0]['name']) ?>"><?= e($images[0]['name']) ?></span>
+        <span class="f-meta">
+          <span class="counter" id="fCounter">1 / <?= $total ?></span>
+          <span class="details" id="fDetails"></span>
+          <span class="date" id="fDate"></span>
+          <button class="icon-btn info-btn" id="infoBtn" type="button" aria-label="Photo details" aria-expanded="false" aria-controls="infoPop"><?= icon('info') ?></button>
+        </span>
+      </div>
+      <?php endif; ?>
     <?php else: ?>
       <span class="f-name"><?= e($current) ?></span>
-      <span class="f-meta">No photos in this folder</span>
+      <span class="f-meta">No photos or documents in this folder</span>
     <?php endif; ?>
   </div>
 
   <div class="tb-right">
     <?php if ($total > 0): ?>
-      <button class="icon-btn" id="gridBtn" type="button" title="Thumbnail grid (G)" aria-label="Thumbnail grid" aria-expanded="false" aria-controls="drawer"><?= icon('grid') ?></button>
+      <button class="icon-btn" id="viewModeBtn" type="button" title="Switch to slider view" aria-label="Switch to slider view" aria-pressed="true">
+        <span class="mode-icon-folder"><?= icon('folder') ?></span><span class="mode-icon-slider"><?= icon('slideshow') ?></span>
+      </button>
+      <button class="icon-btn" id="gridBtn" type="button" title="Thumbnail drawer (G)" aria-label="Thumbnail drawer" aria-expanded="false" aria-controls="drawer"><?= icon('grid') ?></button>
       <a class="dl-btn" id="dlBtn" href="<?= e(url(['action' => 'download', 'path' => $images[0]['rel']])) ?>" title="Download original (D)" aria-label="Download original"><?= icon('download') ?><span class="label">Download</span></a>
     <?php endif; ?>
+    <button class="icon-btn theme-toggle" id="themeToggle" type="button" title="Switch to light mode" aria-label="Switch to light mode" aria-pressed="false">
+      <span class="theme-icon-sun" aria-hidden="true"><?= icon('sun') ?></span><span class="theme-icon-moon" aria-hidden="true"><?= icon('moon') ?></span>
+    </button>
     <form class="logout-form" method="post" action="<?= e(url(['action' => 'logout'])) ?>">
       <input type="hidden" name="csrf_token" value="<?= e((string) $_SESSION['csrf_token']) ?>">
       <?php if (str_starts_with((string) ($_SESSION['user_avatar'] ?? ''), 'https://lh3.googleusercontent.com/')): ?>
@@ -1306,7 +1693,46 @@ function renderExplorerView(string $relDir, array $contents): void
   <?php endforeach; ?>
 </nav>
 
-<main class="viewer-stage">
+<main class="folder-view" id="folderView" aria-label="Folder contents">
+  <div class="folder-view-heading">
+    <h1><?= e($current) ?></h1>
+     <p><?= count($folders) ?> folder<?= count($folders) === 1 ? '' : 's' ?> · <?= $entryTotal ?> item<?= $entryTotal === 1 ? '' : 's' ?></p>
+  </div>
+  <div class="folder-grid" id="folderGrid">
+<?php if (!$atRoot): ?>
+    <a class="folder-card" href="<?= e($parentUrl) ?>" aria-label="Parent folder"><?= icon('folder-up') ?><span class="nm">Parent folder</span></a>
+<?php endif; ?>
+<?php foreach ($folders as $folder): ?>
+    <a class="folder-card" href="<?= e(url(['dir' => $folder['rel']])) ?>"><?= icon('folder') ?><span class="nm"><?= e($folder['name']) ?></span><span class="count"><?= $folder['count'] ?> item<?= $folder['count'] === 1 ? '' : 's' ?></span></a>
+<?php endforeach; ?>
+<?php foreach ($images as $i => $img):
+    $isVideo = $img['kind'] === 'video';
+    $src = url(['action' => $isVideo ? 'poster' : 'stream', 'path' => $img['rel'], 'size' => 'thumb']); ?>
+    <button class="folder-item" type="button" data-index="<?= $i ?>" aria-label="Open in slider: <?= e($img['name']) ?>">
+      <img src="<?= e($src) ?>" alt="" loading="lazy" decoding="async">
+      <?php if ($isVideo): ?><span class="folder-play"><?= icon('play') ?></span><?php endif; ?>
+      <span class="folder-item-name"><?= e($img['name']) ?></span>
+    </button>
+<?php endforeach; ?>
+<?php foreach ($documents as $document):
+    $extension = strtolower(pathinfo($document['name'], PATHINFO_EXTENSION));
+    $badge = $extension === 'markdown' ? 'MD' : strtoupper($extension); ?>
+    <a class="folder-item document-item" href="<?= e(url(['action' => 'read', 'path' => $document['rel']])) ?>" aria-label="Read <?= e($document['name']) ?>">
+      <span class="document-icon" aria-hidden="true"><span><?= e($badge) ?></span></span>
+      <span class="folder-item-name"><?= e($document['name']) ?></span>
+    </a>
+<?php endforeach; ?>
+<?php if (!$folders && !$images && !$documents): ?>
+    <div class="empty">
+      <h2>No photos, documents or folders here</h2>
+      <p>This folder is empty.</p>
+      <?php if (!$atRoot): ?><a class="btn" href="<?= e($parentUrl) ?>">Back to Parent Folder</a><?php endif; ?>
+    </div>
+<?php endif; ?>
+  </div>
+</main>
+
+<main class="viewer-stage" id="viewerStage">
   <div class="stage-loader" id="stageLoader" aria-hidden="true"></div>
 <?php if ($total > 0): ?>
   <flex-slider id="photoSlider" tabindex="0" aria-label="Folder Image Viewer" label="Folder Image Viewer" height="100%" nav theme="dark" loop="off" duration="320" keyboard="off">
@@ -1355,22 +1781,6 @@ function renderExplorerView(string $relDir, array $contents): void
       <button class="vc-btn" id="rotateBtn" type="button" title="Rotate (R)" aria-label="Rotate"><?= icon('rotate') ?></button>
       <button class="vc-btn" id="lockBtn" type="button" title="Lock orientation (L)" aria-label="Lock orientation" aria-pressed="false"><?= icon('lock') ?></button>
     </div>
-  </div>
-<?php elseif ($folders): ?>
-  <div class="empty">
-    <h2><?= e($current) ?></h2>
-    <p>This folder contains <?= count($folders) ?> subfolder<?= count($folders) === 1 ? '' : 's' ?> — select one to browse photos</p>
-    <div class="cards">
-      <?php foreach ($folders as $folder): ?>
-        <a class="folder-card" href="<?= e(url(['dir' => $folder['rel']])) ?>"><?= icon('folder') ?><span class="nm"><?= e($folder['name']) ?></span><span class="count"><?= $folder['count'] ?> item<?= $folder['count'] === 1 ? '' : 's' ?></span></a>
-      <?php endforeach; ?>
-    </div>
-  </div>
-<?php else: ?>
-  <div class="empty">
-    <h2>No photos or folders here</h2>
-    <p>This folder is empty.</p>
-    <?php if (!$atRoot): ?><a class="btn" href="<?= e($parentUrl) ?>">Back to Parent Folder</a><?php endif; ?>
   </div>
 <?php endif; ?>
 </main>
@@ -1427,12 +1837,32 @@ function renderExplorerView(string $relDir, array $contents): void
   </div>
 </aside>
 
-<script type="module" id="fsModule" src="https://squidjam.github.io/FlexSlider/flex-slider.js" nonce="<?= e(CSP_NONCE) ?>"></script>
 <?php endif; ?>
 <script nonce="<?= e(CSP_NONCE) ?>">
 (() => {
   'use strict';
   const $ = (sel, root = document) => root.querySelector(sel);
+  const themeToggle = $('#themeToggle');
+  const themePreferenceKey = 'squiddy-viewer-theme';
+  const setTheme = (theme, persist = false) => {
+    const selectedTheme = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = selectedTheme;
+    if (themeToggle) {
+      const label = 'Switch to ' + (selectedTheme === 'light' ? 'dark' : 'light') + ' mode';
+      themeToggle.setAttribute('aria-label', label);
+      themeToggle.title = label;
+      themeToggle.setAttribute('aria-pressed', String(selectedTheme === 'light'));
+    }
+    if (persist) {
+      try { localStorage.setItem(themePreferenceKey, selectedTheme); } catch {}
+    }
+  };
+  if (themeToggle) {
+    setTheme(document.documentElement.dataset.theme || 'dark');
+    themeToggle.addEventListener('click', () => {
+      setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true);
+    });
+  }
   const parentUrl = document.body.dataset.parentUrl || '';
   const slider = $('#photoSlider');
   const playerOpen = () => !!$('quicktime-modal');
@@ -1450,7 +1880,7 @@ function renderExplorerView(string $relDir, array $contents): void
   /* ------------------------------------------------------------ elements */
   const items = Array.from(slider.querySelectorAll('img'));
   const ui = {
-    name: $('#fName'), counter: $('#fCounter'), details: $('#fDetails'), date: $('#fDate'),
+    name: $('#fName'), counter: $('#fCounter'), details: $('#fDetails'), date: $('#fDate'), viewBtn: $('#viewModeBtn'),
     download: $('#dlBtn'), gridBtn: $('#gridBtn'), drawer: $('#drawer'), infoBtn: $('#infoBtn'), infoPop: $('#infoPop'),
     pDims: $('#pDims'), pSize: $('#pSize'), pDate: $('#pDate'), playBadge: $('#playBadge'),
     stageLoader: $('#stageLoader'),
@@ -1636,7 +2066,7 @@ function renderExplorerView(string $relDir, array $contents): void
   });
 
   let index = -1;
-  let mode = null;            // 'component' (squidjam <flex-slider>) or 'fallback' (scroll-snap)
+  let mode = null;            // 'fallback' (scroll-snap) once initialized
   let fallbackObserver = null;
   const warmed = new Set();
 
@@ -1702,32 +2132,11 @@ function renderExplorerView(string $relDir, array $contents): void
 
   function goTo(i, instant = false) {
     i = clamp(i);
-    if (mode === 'component') {
-      slider.goTo(i, { instant });
-    } else {
-      slider.scrollTo({ left: i * slider.clientWidth, behavior: instant ? 'auto' : 'smooth' });
-    }
+    slider.scrollTo({ left: i * slider.clientWidth, behavior: instant ? 'auto' : 'smooth' });
     setActive(i, instant);
   }
 
-  /* ------------------------------------------------ squidjam <flex-slider> */
-  function useComponent() {
-    if (mode === 'component') return;
-    if (fallbackObserver) { fallbackObserver.disconnect(); fallbackObserver = null; }
-    slider.classList.remove('fallback');
-    mode = 'component';
-    // The component crops (object-fit: cover) in fixed-height mode; a photo
-    // viewer must never crop, so restyle its shadow copies to "contain".
-    const style = document.createElement('style');
-    style.textContent = '.frame{border-radius:0!important;background:#07080a}'
-      + '.slide>img{width:100%!important;height:100%!important;object-fit:contain!important}';
-    if (!slider.shadowRoot || typeof slider.goTo !== 'function') { mode = null; useFallback(); return; }
-    slider.shadowRoot.appendChild(style);
-    slider.addEventListener('slide-end', (ev) => { if (ev.target === slider) setActive(ev.detail.index); });
-    requestAnimationFrame(() => goTo(Math.max(index, 0), true));
-  }
-
-  /* ----------------------------- fallback: scroll-snap if the CDN is blocked */
+  /* ---------------------------------------- local scroll-snap slider */
   function useFallback() {
     if (mode) return;
     mode = 'fallback';
@@ -1746,11 +2155,7 @@ function renderExplorerView(string $relDir, array $contents): void
   const initial = parseInt((location.hash.match(/^#slide=(\d+)$/) || [])[1], 10);
   setActive(Number.isFinite(initial) ? initial : 0, true);
 
-  useFallback(); // Usable immediately, including during a slow module download.
-  customElements.whenDefined('flex-slider').then(() => requestAnimationFrame(useComponent));
-  const moduleTag = $('#fsModule');
-  if (moduleTag) moduleTag.addEventListener('error', useFallback);
-  setTimeout(() => { if (!customElements.get('flex-slider')) useFallback(); }, 2500);
+  useFallback();
 
   /* -------------------------------------------------- drawer & info popover */
   function setDrawer(open) {
@@ -1766,6 +2171,22 @@ function renderExplorerView(string $relDir, array $contents): void
     }
   }
   const drawerOpen = () => ui.drawer.classList.contains('open');
+  function setFolderView(open) {
+    if (open && drawerOpen()) setDrawer(false);
+    document.body.classList.toggle('folder-view-active', open);
+    ui.viewBtn.setAttribute('aria-pressed', String(open));
+    const label = open ? 'Switch to slider view' : 'Switch to folder view';
+    ui.viewBtn.setAttribute('aria-label', label);
+    ui.viewBtn.title = label;
+  }
+  ui.viewBtn.addEventListener('click', () => setFolderView(!document.body.classList.contains('folder-view-active')));
+  $('#folderGrid').addEventListener('click', (ev) => {
+    const tile = ev.target.closest('.folder-item');
+    if (!tile) return;
+    const selectedIndex = Number(tile.dataset.index);
+    setFolderView(false);
+    requestAnimationFrame(() => goTo(selectedIndex, true));
+  });
   function setInfo(open) {
     ui.infoPop.hidden = !open;
     ui.infoBtn.setAttribute('aria-expanded', String(open));
@@ -1778,6 +2199,7 @@ function renderExplorerView(string $relDir, array $contents): void
     if (!btn) return;
     goTo(Number(btn.dataset.index), true);
     setDrawer(false);
+    setFolderView(false);
   });
 
   /* ------------------------------------------------------- video activation */
@@ -1799,6 +2221,7 @@ function renderExplorerView(string $relDir, array $contents): void
   /* ----------------------------------------------------- keyboard shortcuts */
   document.addEventListener('keydown', (ev) => {
     if (playerOpen() || typingIn(ev.target) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (document.body.classList.contains('folder-view-active') && !['g', 'G', 'Escape'].includes(ev.key)) return;
     switch (ev.key) {
       case 'ArrowRight': ev.preventDefault(); goTo(index + 1); break;
       case 'ArrowLeft':  ev.preventDefault(); goTo(index - 1); break;
