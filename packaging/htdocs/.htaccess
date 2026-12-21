@@ -1,0 +1,16 @@
+# Do not expose directory listings anywhere under this document root.
+Options -Indexes
+DirectoryIndex index.php
+
+# Block hidden files and common editor, backup, configuration, and database artifacts.
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)(^\.|~$|\.(?:bak|backup|old|orig|save|swp|sql|log|ini|conf|dist|example|sample)$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(?i)(^\.|~$|\.(?:bak|backup|old|orig|save|swp|sql|log|ini|conf|dist|example|sample)$)">
+        Order Deny,Allow
+        Deny from all
+    </FilesMatch>
+</IfModule>
